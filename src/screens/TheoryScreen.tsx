@@ -18,11 +18,9 @@ import { SignGraphic } from '../components/ui/SignGraphic';
 
 export function TheoryScreen({
   onNavigate,
-  onOpenCountry,
   onOpenProfile,
 }: {
   onNavigate: (route: ActiveRoute) => void;
-  onOpenCountry: () => void;
   onOpenProfile: () => void;
 }) {
   const { state, country, isRtl } = useAppStore();
@@ -43,7 +41,6 @@ export function TheoryScreen({
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
         title={isRtl ? 'תאוריה' : 'Theory'}
-        onOpenCountry={onOpenCountry}
         onOpenProfile={onOpenProfile}
       />
 

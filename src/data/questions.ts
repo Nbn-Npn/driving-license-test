@@ -980,6 +980,386 @@ export const QUESTIONS: Question[] = [
     explanationHe:
       'אלכוהול פוגע בשיקול הדעת ויוצר תחושת ביטחון מופרזת עוד לפני שמופיעים סימנים פיזיים. הדרך הבטוחה היחידה היא אפס אלכוהול.',
   },
+
+  // ========================
+  // EXPANDED UK (DVSA) QUESTIONS
+  // ========================
+  {
+    id: 'q-uk-stopping-30',
+    topicId: 'alertness',
+    countries: ['uk'],
+    prompt: 'In dry weather, what is the typical overall stopping distance (thinking + braking) at 30 mph?',
+    options: ['12 metres (40 feet)', '23 metres (75 feet)', '36 metres (118 feet)', '53 metres (175 feet)'],
+    correctIndex: 1,
+    explanation:
+      'The Highway Code stopping distance at 30 mph is 23 metres (9m thinking distance + 14m braking distance) — about six car lengths.',
+    lawReference: 'UK Highway Code Rule 126',
+  },
+  {
+    id: 'q-uk-stopping-70-icy',
+    topicId: 'alertness',
+    countries: ['uk'],
+    prompt: 'On icy or snowy roads in the UK, how much longer can your overall stopping distance be compared to dry roads?',
+    options: ['Double (2 times)', 'Triple (3 times)', 'Five times', 'Up to 10 times longer'],
+    correctIndex: 3,
+    explanation:
+      'Wet roads double stopping distances, while icy or snowy roads can increase stopping distances by up to 10 times. Leave huge gaps and drive smoothly.',
+    lawReference: 'UK Highway Code Rule 231',
+  },
+  {
+    id: 'q-uk-motorway-studs',
+    topicId: 'signs',
+    countries: ['uk'],
+    prompt: 'On a UK motorway at night, what colour are the reflective road studs (cat’s eyes) between the carriageway and the hard shoulder?',
+    options: ['White', 'Amber', 'Red', 'Green'],
+    correctIndex: 2,
+    explanation:
+      'Red studs mark the left edge / hard shoulder; amber studs mark the central reservation; white studs separate lanes; green studs mark slip road exits and entries.',
+    lawReference: 'UK Highway Code Rule 132',
+  },
+  {
+    id: 'q-uk-towing-limit',
+    topicId: 'rules',
+    countries: ['uk'],
+    prompt: 'What is the maximum speed limit for a car towing a caravan or trailer on a UK motorway?',
+    options: ['50 mph', '60 mph', '65 mph', '70 mph'],
+    correctIndex: 1,
+    explanation:
+      'Vehicles towing a trailer or caravan are limited to 60 mph on motorways and dual carriageways (50 mph on single carriageways) and may not use the right-hand lane of a 3+ lane motorway.',
+    lawReference: 'UK Highway Code Rule 124',
+  },
+  {
+    id: 'q-uk-emergency-refuge',
+    topicId: 'rules',
+    countries: ['uk'],
+    prompt: 'You break down and pull into an Emergency Area on a UK smart motorway. What should you do before trying to rejoin traffic?',
+    options: [
+      'Flash your headlights and pull straight back into lane 1',
+      'Use the emergency roadside telephone to contact National Highways first',
+      'Reverse along the hard shoulder to the previous exit',
+      'Wait until rush hour ends without calling anyone',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Before leaving an Emergency Area on a smart motorway, you must use the free emergency telephone so control can temporarily close lane 1 with a red X for safe re-entry.',
+    lawReference: 'UK Highway Code Rule 275',
+  },
+
+  // ========================
+  // EXPANDED US (DMV) QUESTIONS
+  // ========================
+  {
+    id: 'q-us-hill-parking',
+    topicId: 'rules',
+    countries: ['us'],
+    prompt: 'You are parking your car facing UPHILL on a street WITH a curb in the US. Which way should you turn your front wheels?',
+    options: [
+      'Toward the curb (right)',
+      'Away from the curb (left)',
+      'Keep them straight ahead',
+      'Turn them toward the curb only if using an automatic',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Remember "Up, Up, and Away": when parking uphill WITH a curb, turn your front wheels AWAY from the curb so if brakes fail, the rear of the front tire catches the curb. In all other hill scenarios, turn toward the road edge.',
+    lawReference: 'US State DMV Driver Handbook',
+  },
+  {
+    id: 'q-us-hydrant-distance',
+    topicId: 'rules',
+    countries: ['us'],
+    prompt: 'In most US states, what is the minimum distance you must park away from a fire hydrant?',
+    options: ['5 feet', '10 feet', '15 feet', '25 feet'],
+    correctIndex: 2,
+    explanation:
+      'Most US DMV codes prohibit parking within 15 feet of a fire hydrant (and within 20 feet of a crosswalk or 30 feet of a stop sign or traffic signal).',
+  },
+  {
+    id: 'q-us-basic-speed',
+    topicId: 'rules',
+    countries: ['us'],
+    prompt: 'What does the US "Basic Speed Law" state?',
+    options: [
+      'You may always drive at the posted limit regardless of weather',
+      'You must never drive faster than is safe for current road, weather, and traffic conditions',
+      'Minimum highway speed is always 45 mph',
+      'Speed limits only apply during daylight hours',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Under the Basic Speed Law, you can still be cited for driving too fast for conditions (such as heavy rain, fog, or icy roads) even if your speed is below the posted limit.',
+  },
+  {
+    id: 'q-us-blind-intersection',
+    topicId: 'intersections',
+    countries: ['us'],
+    prompt: 'In California and many US states, what is the speed limit when approaching an uncontrolled "blind intersection" where you cannot see 100 feet in either direction?',
+    options: ['10 mph', '15 mph', '25 mph', '30 mph'],
+    correctIndex: 1,
+    explanation:
+      'A blind intersection (visibility under 100 feet in the last 100 feet of approach) carries a prima facie 15 mph speed limit so you can stop for unseen cross traffic.',
+  },
+
+  // ========================
+  // EXPANDED AUSTRALIA (DKT) QUESTIONS
+  // ========================
+  {
+    id: 'q-au-double-speed',
+    topicId: 'alertness',
+    countries: ['au'],
+    prompt: 'If you double your driving speed (for example, from 50 km/h to 100 km/h), how much does your braking distance increase?',
+    options: ['2 times (doubles)', '3 times (triples)', '4 times (quadruples)', '6 times'],
+    correctIndex: 2,
+    explanation:
+      'Kinetic energy increases with the square of speed (v²). Doubling your speed quadruples (4×) your braking distance.',
+    lawReference: 'Australian DKT Road Safety',
+  },
+  {
+    id: 'q-au-giveway-bus',
+    topicId: 'intersections',
+    countries: ['au'],
+    prompt: 'In a 60 km/h (or lower) speed zone in Australia, a bus at a bus stop displays a "Give Way to Buses" sign and signals right to pull out. What must you do?',
+    options: [
+      'Speed up to pass before the bus enters the lane',
+      'Give way and allow the bus to pull out into your lane',
+      'Only give way if you are driving a heavy vehicle',
+      'Sound your horn so the bus waits',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Under Australian Road Rule 77, in speed zones of 70 km/h or less (60 km/h in most states), you must give way to a public bus displaying the Give Way sign when it signals to pull out from a kerbside stop.',
+  },
+  {
+    id: 'q-au-dip-headlights',
+    topicId: 'alertness',
+    countries: ['au'],
+    prompt: 'At night in Australia, within what distance of an oncoming vehicle (or a vehicle you are following) must you dip your high-beam headlights?',
+    options: ['50 metres', '100 metres', '200 metres', '400 metres'],
+    correctIndex: 2,
+    explanation:
+      'Australian Road Rule 218 requires drivers to dip high-beam headlights within 200 metres of an oncoming vehicle or when driving less than 200 metres behind another vehicle.',
+  },
+
+  // ========================
+  // EXPANDED ISRAEL (TEORYA) QUESTIONS
+  // ========================
+  {
+    id: 'q-il-stop-vs-park',
+    topicId: 'rules',
+    countries: ['il'],
+    prompt: 'In Israeli traffic law, a public vehicle pausing briefly solely to let passengers board or alight is legally classified as:',
+    promptHe: 'לפי תקנות התעבורה בישראל, רכב ציבורי העוצר לזמן קצר אך ורק להעלאת או הורדת נוסעים נחשב:',
+    options: [
+      'Parking (חנייה)',
+      'Stopping (עצירה)',
+      'Standing / Waiting (העמדה)',
+      'Emergency breakdown',
+    ],
+    optionsHe: ['חנייה', 'עצירה', 'העמדה', 'תקלה מכנית'],
+    correctIndex: 1,
+    explanation:
+      'Under Israeli regulations, halting briefly to drop off or pick up passengers without leaving the vehicle is legally "Stopping" (עצירה), distinct from "Parking" (חנייה).',
+    explanationHe:
+      'עצירה קצרה להעלאת או הורדת נוסעים בלבד מוגדרת כ"עצירה" ולא כ"חנייה" או "העמדה".',
+  },
+  {
+    id: 'q-il-seatbelt-reverse',
+    topicId: 'safety',
+    countries: ['il'],
+    prompt: 'When is a private car driver in Israel legally exempt from wearing a seatbelt while the vehicle is moving?',
+    promptHe: 'מתי נהג ברכב פרטי בישראל פטור מחגירת חגורת בטיחות בזמן שהרכב בתנועה?',
+    options: [
+      'When driving under 20 km/h in a residential street',
+      'Only while actively driving in reverse (נסיעה לאחור)',
+      'When stuck in slow motorway congestion',
+      'Never — not even in reverse',
+    ],
+    optionsHe: [
+      'בנסיעה איטית מתחת ל-20 קמ״ש ברחוב מגורים',
+      'רק בזמן נסיעה לאחור בפועל',
+      'בפקק תנועה בכביש מהיר',
+      'אף פעם — אין שום פטור',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Israeli Traffic Regulation 83C exempts the driver from wearing a seatbelt only while actively reversing so they can turn their torso to look behind.',
+    explanationHe:
+      'תקנה 83ג פוטרת את הנהג מחובת חגירה רק בעת נהיגה לאחור, כדי לאפשר הפניית גוף ומבט לאחור.',
+  },
+  {
+    id: 'q-il-expressway-limit',
+    topicId: 'rules',
+    countries: ['il'],
+    prompt: 'Unless a traffic sign specifies otherwise, what is the maximum speed limit for a private car on an Israeli expressway (דרך מהירה)?',
+    promptHe: 'אם אין תמרור המורה אחרת, מהי המהירות המרבית המותרת לרכב פרטי בדרך מהירה בישראל?',
+    options: ['90 km/h (90 קמ״ש)', '100 km/h (100 קמ״ש)', '110 km/h (110 קמ״ש)', '130 km/h (130 קמ״ש)'],
+    optionsHe: ['90 קמ״ש', '100 קמ״ש', '110 קמ״ש', '130 קמ״ש'],
+    correctIndex: 2,
+    explanation:
+      'On an Israeli expressway (blue motorway sign), the default speed limit for private cars is 110 km/h unless posted higher (e.g., 120 km/h) or lower.',
+    explanationHe:
+      'בדרך מהירה בישראל המהירות המרבית המותרת לרכב פרטי היא 110 קמ״ש, אלא אם הוצב תמרור הקובע אחרת.',
+  },
+
+  // ========================
+  // EXPANDED EU QUESTIONS
+  // ========================
+  {
+    id: 'q-eu-tram-priority',
+    topicId: 'intersections',
+    countries: ['eu'],
+    prompt: 'At an unmarked European urban intersection, a tram approaches from your LEFT while you approach from its right. Who normally has priority?',
+    options: [
+      'You have priority because you are on the right',
+      'The tram has priority over road vehicles unless traffic signs or signals state otherwise',
+      'Whichever vehicle is travelling faster',
+      'Road vehicles always have priority over rail vehicles',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Across EU road codes (Germany, France, Netherlands, etc.), trams generally have priority over road vehicles at unmarked junctions (except when exiting a depot or controlled by signals).',
+  },
+  {
+    id: 'q-eu-central-median',
+    topicId: 'intersections',
+    countries: ['eu'],
+    prompt: 'When crossing or turning across a dual carriageway with a central reservation NARROWER than the length of your car, how must you proceed?',
+    options: [
+      'Cross the first half and stop with your rear protruding into the lane',
+      'Treat the dual carriageway as one single crossing and wait until BOTH carriageways are clear',
+      'Sound your horn and wait diagonally',
+      'Only cross when followed by a heavy truck',
+    ],
+    correctIndex: 1,
+    explanation:
+      'If the central median cannot shelter your entire vehicle without overhanging, you must wait until there is a safe gap across both carriageways in one go.',
+  },
+  {
+    id: 'q-eu-kickdown',
+    topicId: 'safety',
+    countries: ['eu'],
+    prompt: 'In an automatic-transmission car, what is the purpose of pressing the accelerator past the resistance point ("kick-down")?',
+    options: [
+      'To engage the parking brake automatically',
+      'To force the gearbox to shift down for rapid acceleration (e.g., overtaking)',
+      'To switch the engine into neutral coasting mode',
+      'To reduce fuel consumption on downhill grades',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Kick-down signals the automatic transmission to downshift immediately into a lower gear for maximum acceleration during a safe overtake.',
+  },
+
+  // ========================
+  // EXPANDED UNIVERSAL QUESTIONS
+  // ========================
+  {
+    id: 'q-safety-tyre-tread',
+    topicId: 'safety',
+    prompt: 'What is the minimum legal tyre tread depth across the central three-quarters of a car tyre in the UK, EU, Australia, and Israel (and widely recommended minimum in the US)?',
+    promptHe: 'מהו עומק החריצים המינימלי הבטיחותי והחוקי בצמיגי רכב פרטי?',
+    options: ['0.5 mm', '1.0 mm', '1.6 mm (2/32 inch)', '4.0 mm'],
+    optionsHe: ['0.5 מ״מ', '1.0 מ״מ', '1.6 מ״מ', '4.0 מ״מ'],
+    correctIndex: 2,
+    explanation:
+      '1.6 mm (2/32" in the US) is the legal minimum tread depth, though experts recommend replacing tyres at 3 mm for optimal wet-weather drainage.',
+    explanationHe:
+      '1.6 מ״מ הוא עומק החריצים המינימלי החוקי, ומומלץ להחליף צמיג כבר ב-3 מ״מ לאחיזה מיטבית בגשם.',
+  },
+  {
+    id: 'q-alert-phone-handsfree',
+    topicId: 'alertness',
+    prompt: 'Why is even a hands-free phone conversation risky while driving?',
+    promptHe: 'מדוע אפילו שיחת טלפון בדיבורית עלולה לסכן את הנהיגה?',
+    options: [
+      'Hands-free Bluetooth interferes with ABS sensors',
+      'Cognitive distraction narrows visual scanning and slows hazard reaction time',
+      'Because the speaker drains the car battery',
+      'It is only risky on rural roads',
+    ],
+    optionsHe: [
+      'דיבורית משבשת את חיישני ה-ABS',
+      'העומס הקוגניטיבי מצמצם את סריקת השדה ומאט את זמן התגובה לסכנות',
+      'הרמקול מרוקן את מצבר הרכב',
+      'הדבר מסוכן בדרכים בין-עירוניות בלבד',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Research shows hands-free calls cause "inattention blindness" — your eyes look at hazards without your brain processing them quickly.',
+    explanationHe:
+      'מחקרים מראים ששיחה בדיבורית גורמת ל"עיוורון קשב" — העין מביטה בכביש אך המוח מעבד סכנות באיטיות.',
+  },
+  {
+    id: 'q-safety-downhill-gear',
+    topicId: 'safety',
+    prompt: 'When descending a long, steep mountain hill, how should you control your speed safely?',
+    promptHe: 'בירידה ארוכה ותלולה, כיצד יש לשלוט במהירות הרכב בצורה הבטוחה ביותר?',
+    options: [
+      'Ride the foot brake continuously from top to bottom',
+      'Select a lower gear to use engine braking and apply the foot brake intermittently',
+      'Shift into neutral to save fuel',
+      'Switch off cruise control and accelerate gently',
+    ],
+    optionsHe: [
+      'ללחוץ ברציפות על דוושת הבלם לכל אורך הירידה',
+      'לשלב להילוך נמוך לשימוש בבלימת מנוע ולבלום לסירוגין לפי הצורך',
+      'לשלב לניוטרל כדי לחסוך בדלק',
+      'להאיץ בעדינות כדי לעבור מהר יותר',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Continuous braking overheats brake pads and fluid ("brake fade"), causing total brake loss. Engine braking in a lower gear keeps speed controlled safely.',
+    explanationHe:
+      'לחיצה רצופה על הבלמים גורמת להתחממות יתר ואובדן יכולת הבלימה. הילוך נמוך מנצל את בלימת המנוע ושומר על הבלמים.',
+  },
+  {
+    id: 'q-sign-two-way',
+    topicId: 'signs',
+    signId: 'two-way-traffic',
+    prompt: 'You pass this Two-Way Traffic warning sign after leaving a one-way street. What must you expect?',
+    promptHe: 'עברת על פני תמרור אזהרה זה של דרך דו-סטרית. למה עליך להיערך?',
+    options: [
+      'Oncoming traffic will share the road ahead in the adjacent lane',
+      'All vehicles must travel in one direction only',
+      'A motorway toll plaza is 500 metres ahead',
+      'Overtaking is mandatory on the right',
+    ],
+    optionsHe: [
+      'תנועה נגדית תחלוק עמך את הדרך בנתיב הסמוך',
+      'כל הרכבים נוסעים בכיוון אחד בלבד',
+      'תחנת אגרה לפניך',
+      'חובת עקיפה מימין',
+    ],
+    correctIndex: 0,
+    explanation:
+      'A one-way section is ending; position cleanly in your proper lane and watch for oncoming vehicles.',
+    explanationHe:
+      'קטע הדרך החד-סטרי מסתיים; התמקם היטב בנתיב שלך והיערך לתנועה נגדית.',
+  },
+  {
+    id: 'q-sign-traffic-signals',
+    topicId: 'signs',
+    signId: 'traffic-signals',
+    prompt: 'What does this Traffic Signals Ahead warning sign alert you to?',
+    promptHe: 'למה מתריע תמרור אזהרה זה של רמזור לפניך?',
+    options: [
+      'Traffic lights control the junction ahead — often after a bend or crest — be ready to stop',
+      'Traffic lights ahead are permanently out of service',
+      'Emergency fire station exit only',
+      'Street lighting ends ahead',
+    ],
+    optionsHe: [
+      'צומת מרומזר לפניך — היה מוכן להאטה ולעצירה בהתאם לאור ברמזור',
+      'הרמזורים בהמשך מושבתים',
+      'יציאת רכבי כיבוי אש בלבד',
+      'תאורת הרחוב מסתיימת',
+    ],
+    correctIndex: 0,
+    explanation:
+      'This warning is placed where signalized junctions may be unexpected or partially hidden by a bend, hill, or high-speed approach.',
+    explanationHe:
+      'התמרור מוצב לפני צמתים מרומזרים שאינם נראים מרחוק, כדי שתאט ותיערך לעצירה בזמן.',
+  },
 ];
 
 function interpolateText(text: string, country: CountryConfig): string {

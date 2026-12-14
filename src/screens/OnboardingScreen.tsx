@@ -100,13 +100,13 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                       key={item.code}
                       type="button"
                       onClick={() => setCountry(item.code)}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F7F7F5]"
+                      className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F7F7F5]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-[24px] leading-none">{item.flag}</span>
+                        <span className="text-[22px] leading-none">{item.flag}</span>
                         <div>
-                          <p className="text-[15px] font-bold text-[#1A1918]">{item.name}</p>
-                          <p className="text-[12px] text-[#6E6D6B]">
+                          <p className="text-[14.5px] font-bold text-[#1A1918]">{item.name}</p>
+                          <p className="text-[11.5px] text-[#6E6D6B]">
                             {item.authority} • {item.examQuestions}Q • {item.speedUnit}
                           </p>
                         </div>
@@ -122,6 +122,33 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                   );
                 })}
               </div>
+
+              {country.subRegions.length > 1 && (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-1 mb-1.5">
+                    Select {country.name} Region / Format
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {country.subRegions.map((reg) => {
+                      const active = state.subRegionId === reg.id;
+                      return (
+                        <button
+                          key={reg.id}
+                          type="button"
+                          onClick={() => setCountry(country.code, reg.id)}
+                          className={`px-3 py-1.5 rounded-full text-[12px] font-bold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#0F503C] text-white'
+                              : 'bg-white text-[#1A1918] gw-shadow-card'
+                          }`}
+                        >
+                          {reg.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
 

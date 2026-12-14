@@ -1,13 +1,11 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { CountrySwitcherSheet } from './components/modals/CountrySwitcherSheet';
 import { GoalSheet } from './components/modals/GoalSheet';
 import { PaywallSheet } from './components/modals/PaywallSheet';
 import { ProfileSheet } from './components/modals/ProfileSheet';
 import { ToastHost } from './components/ui/Controls';
 import { FloatingTabBar } from './components/ui/FloatingTabBar';
 import { GreenWayLogo } from './components/ui/Icons3D';
-import { COUNTRY_LIST } from './data/countries';
 import { HazardListScreen, HazardPlayerScreen } from './screens/HazardPlayerScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
@@ -21,11 +19,10 @@ import { AppProvider, useAppStore } from './store/useAppStore';
 import type { ActiveRoute, AppTab } from './types/app';
 
 function GreenWayShell() {
-  const { state, country, isRtl, setCountry, updateProfile } = useAppStore();
+  const { state, country, isRtl, updateProfile } = useAppStore();
   const [route, setRoute] = useState<ActiveRoute>({ name: 'tab', tab: 'overview' });
   const [showOnboardingOverride, setShowOnboardingOverride] = useState(false);
 
-  const [countrySheetOpen, setCountrySheetOpen] = useState(false);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const [paywallSheetOpen, setPaywallSheetOpen] = useState(false);
   const [goalSheetOpen, setGoalSheetOpen] = useState(false);
@@ -50,22 +47,8 @@ function GreenWayShell() {
             Driving License Test - {country.name}
           </span>
         </div>
-        <div className="flex items-center gap-1">
-          {COUNTRY_LIST.map((c) => (
-            <button
-              key={c.code}
-              type="button"
-              onClick={() => setCountry(c.code)}
-              title={c.name}
-              className={`px-2 py-1 rounded-full text-[12px] font-bold transition-colors cursor-pointer ${
-                country.code === c.code
-                  ? 'bg-[#1A1918] text-white'
-                  : 'bg-white/75 text-[#6E6D6B] hover:bg-white'
-              }`}
-            >
-              {c.flag} {c.code.toUpperCase()}
-            </button>
-          ))}
+        <div className="px-2.5 py-1 rounded-full bg-white/80 text-[12px] font-bold text-[#1A1918]">
+          {country.flag} {country.authority}
         </div>
       </div>
 
@@ -96,7 +79,6 @@ function GreenWayShell() {
                 {route.name === 'tab' && route.tab === 'overview' && (
                   <OverviewScreen
                     onNavigate={setRoute}
-                    onOpenCountry={() => setCountrySheetOpen(true)}
                     onOpenProfile={() => setProfileSheetOpen(true)}
                     onOpenGoal={() => setGoalSheetOpen(true)}
                     onOpenPaywall={() => setPaywallSheetOpen(true)}
@@ -106,7 +88,6 @@ function GreenWayShell() {
                 {route.name === 'tab' && route.tab === 'theory' && (
                   <TheoryScreen
                     onNavigate={setRoute}
-                    onOpenCountry={() => setCountrySheetOpen(true)}
                     onOpenProfile={() => setProfileSheetOpen(true)}
                   />
                 )}
@@ -114,7 +95,6 @@ function GreenWayShell() {
                 {route.name === 'tab' && route.tab === 'practice' && (
                   <PracticeScreen
                     onNavigate={setRoute}
-                    onOpenCountry={() => setCountrySheetOpen(true)}
                     onOpenProfile={() => setProfileSheetOpen(true)}
                     onOpenPaywall={() => setPaywallSheetOpen(true)}
                   />
@@ -122,7 +102,6 @@ function GreenWayShell() {
 
                 {route.name === 'tab' && route.tab === 'progress' && (
                   <ProgressScreen
-                    onOpenCountry={() => setCountrySheetOpen(true)}
                     onOpenProfile={() => setProfileSheetOpen(true)}
                   />
                 )}
@@ -193,15 +172,10 @@ function GreenWayShell() {
         )}
 
         {/* iOS Bottom Sheets */}
-        <CountrySwitcherSheet
-          open={countrySheetOpen}
-          onClose={() => setCountrySheetOpen(false)}
-        />
         <ProfileSheet
           open={profileSheetOpen}
           onClose={() => setProfileSheetOpen(false)}
           onOpenPaywall={() => setPaywallSheetOpen(true)}
-          onOpenCountry={() => setCountrySheetOpen(true)}
           onRestartOnboarding={() => setShowOnboardingOverride(true)}
         />
         <PaywallSheet

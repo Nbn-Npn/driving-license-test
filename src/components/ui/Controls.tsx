@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, ChevronDown } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 
 export function SegmentedControl<T extends string>({
@@ -209,34 +209,21 @@ export function SplineChart({ values, labels }: { values: number[]; labels: stri
 
 export function TopHeader({
   title,
-  onOpenCountry,
   onOpenProfile,
   onOpenNotifications,
 }: {
   title: string;
-  onOpenCountry: () => void;
   onOpenProfile: () => void;
   onOpenNotifications?: () => void;
 }) {
   const { country, initials, showToast } = useAppStore();
 
   return (
-    <header className="flex items-center justify-between gap-2 pt-2 pb-4">
+    <header className="flex items-center justify-between gap-2 pt-3 pb-4">
       <h1 className="text-[28px] font-extrabold tracking-tight text-[#1A1918] leading-tight truncate">
         {title}
       </h1>
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenCountry}
-          className="h-9 px-2.5 rounded-full bg-white gw-shadow-card flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1A1918] active:scale-95 transition-transform cursor-pointer"
-          title="Switch Country / Region"
-        >
-          <span className="text-[15px] leading-none">{country.flag}</span>
-          <span className="uppercase">{country.code}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#6E6D6B]" />
-        </button>
-
         <button
           type="button"
           onClick={() =>

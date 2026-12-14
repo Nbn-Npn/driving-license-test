@@ -13,16 +13,15 @@ export function ProfileSheet({
   open,
   onClose,
   onOpenPaywall,
-  onOpenCountry,
   onRestartOnboarding,
 }: {
   open: boolean;
   onClose: () => void;
   onOpenPaywall: () => void;
-  onOpenCountry: () => void;
   onRestartOnboarding: () => void;
 }) {
-  const { state, country, initials, showToast, resetDemoProgress } = useAppStore();
+  const { state, country, subRegion, initials, showToast, setLanguage, resetDemoProgress } =
+    useAppStore();
 
   return (
     <BottomSheet open={open} onClose={onClose} maxHeightClass="max-h-[90vh]">
@@ -71,25 +70,48 @@ export function ProfileSheet({
               </div>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenCountry();
-              }}
-              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
-            >
+            <div className="px-4 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918] text-[16px]">
                   {country.flag}
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Country & Rules</span>
+                <div>
+                  <span className="text-[14.5px] font-semibold text-[#1A1918] block">
+                    Selected Country
+                  </span>
+                  <span className="text-[11.5px] text-[#6E6D6B]">{subRegion.name}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[13px] text-[#6E6D6B]">{country.name}</span>
-                <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+              <span className="text-[12.5px] font-bold text-[#0F503C]">{country.name}</span>
+            </div>
+
+            {country.supportsHebrew && (
+              <div className="px-4 py-3.5 flex items-center justify-between">
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">
+                  Exam Language (שפה)
+                </span>
+                <div className="flex gap-1 bg-[#F0EFEA] p-1 rounded-full">
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('en')}
+                    className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
+                      state.language === 'en' ? 'bg-white text-[#1A1918]' : 'text-[#6E6D6B]'
+                    }`}
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLanguage('he')}
+                    className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
+                      state.language === 'he' ? 'bg-white text-[#1A1918]' : 'text-[#6E6D6B]'
+                    }`}
+                  >
+                    עברית
+                  </button>
+                </div>
               </div>
-            </button>
+            )}
 
             <button
               type="button"
@@ -186,7 +208,8 @@ export function ProfileSheet({
               onClick={() => {
                 resetDemoProgress();
                 onClose();
-                showToast('Demo progress reset to initial state', 'default');
+                onRestartOnboarding();
+                showToast('Setup reset — choose your country to begin', 'default');
               }}
               className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
             >
@@ -194,7 +217,14 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#FDECEC] flex items-center justify-center text-[#DC2626]">
                   <RotateCcw className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#DC2626]">Reset Demo Progress</span>
+                <div>
+                  <span className="text-[14.5px] font-semibold text-[#DC2626] block">
+                    Reset Country & Progress
+                  </span>
+                  <span className="text-[11.5px] text-[#6E6D6B]">
+                    Re-open initial country setup
+                  </span>
+                </div>
               </div>
             </button>
           </div>

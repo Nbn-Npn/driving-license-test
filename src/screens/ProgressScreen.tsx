@@ -8,10 +8,8 @@ import { SegmentedControl, SplineChart, TopHeader } from '../components/ui/Contr
 const MONTHS = ['Nov 2026', 'Dec 2026', 'Jan 2027'];
 
 export function ProgressScreen({
-  onOpenCountry,
   onOpenProfile,
 }: {
-  onOpenCountry: () => void;
   onOpenProfile: () => void;
 }) {
   const { state, country, subRegion, isRtl } = useAppStore();
@@ -49,7 +47,6 @@ export function ProgressScreen({
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
         title={isRtl ? 'ההתקדמות שלי' : 'My Progress'}
-        onOpenCountry={onOpenCountry}
         onOpenProfile={onOpenProfile}
       />
 

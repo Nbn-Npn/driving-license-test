@@ -17,7 +17,10 @@ const TABS: { id: AppTab; label: string; labelHe: string; icon: typeof LayoutGri
 
 export function FloatingTabBar({ activeTab, onSelect, isRtl = false }: FloatingTabBarProps) {
   return (
-    <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 flex justify-center pb-4 px-4">
+    <div
+      className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 flex justify-center px-4"
+      style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 16px)' }}
+    >
       <nav
         aria-label="Primary Navigation"
         className="pointer-events-auto w-full max-w-[396px] rounded-full bg-white/88 backdrop-blur-xl border border-black/[0.06] gw-shadow-float p-1.5 flex items-center justify-between gap-1"

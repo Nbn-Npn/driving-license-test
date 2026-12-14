@@ -8,12 +8,10 @@ import { BookStack3D, ExamMedal3D, VideoClapper3D } from '../components/ui/Icons
 
 export function PracticeScreen({
   onNavigate,
-  onOpenCountry,
   onOpenProfile,
   onOpenPaywall,
 }: {
   onNavigate: (route: ActiveRoute) => void;
-  onOpenCountry: () => void;
   onOpenProfile: () => void;
   onOpenPaywall: () => void;
 }) {
@@ -34,7 +32,6 @@ export function PracticeScreen({
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
         title={isRtl ? 'תרגול' : 'Practice'}
-        onOpenCountry={onOpenCountry}
         onOpenProfile={onOpenProfile}
       />
 

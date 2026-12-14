@@ -16,13 +16,11 @@ import { HighwayBridge3D } from '../components/ui/Icons3D';
 
 export function OverviewScreen({
   onNavigate,
-  onOpenCountry,
   onOpenProfile,
   onOpenGoal,
   onOpenPaywall,
 }: {
   onNavigate: (route: ActiveRoute) => void;
-  onOpenCountry: () => void;
   onOpenProfile: () => void;
   onOpenGoal: () => void;
   onOpenPaywall: () => void;
@@ -47,7 +45,6 @@ export function OverviewScreen({
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
         title={isRtl ? `היי, ${state.profile.name}` : `Hey, ${state.profile.name}`}
-        onOpenCountry={onOpenCountry}
         onOpenProfile={onOpenProfile}
       />
 
@@ -59,13 +56,9 @@ export function OverviewScreen({
             {subRegion.name} • {country.speedUnit}
           </span>
         </div>
-        <button
-          type="button"
-          onClick={onOpenCountry}
-          className="text-[11.5px] font-extrabold underline underline-offset-2 shrink-0 cursor-pointer"
-        >
-          {isRtl ? 'החלף' : 'Change'}
-        </button>
+        <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-80 shrink-0">
+          {country.authority}
+        </span>
       </div>
 
       <div className="space-y-4">
