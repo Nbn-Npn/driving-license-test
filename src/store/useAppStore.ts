@@ -1,6 +1,7 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { COUNTRIES, getActiveSubRegion } from '../data/countries';
 import type {
+  AppLanguage,
   AppSettings,
   AppState,
   CountryCode,
@@ -8,6 +9,7 @@ import type {
   QuizResult,
   TestHistoryEntry,
   ToastItem,
+  TopicId,
   UserProfile,
   VehicleCategory,
 } from '../types/app';
@@ -26,6 +28,7 @@ const INITIAL_STATE: AppState = {
   subRegionId: 'uk-gb',
   language: 'en',
   dailyGoal: 15,
+  completedLessons: ['signs'],
   weekActivity: [
     { dayNum: 8, dayShort: 'Mon', questionsAnswered: 18 },
     { dayNum: 9, dayShort: 'Tue', questionsAnswered: 15 },
@@ -146,7 +149,8 @@ interface AppContextValue {
   toasts: ToastItem[];
   showToast: (message: string, tone?: ToastItem['tone']) => void;
   setCountry: (code: CountryCode, subRegionId?: string) => void;
-  setLanguage: (lang: 'en' | 'he') => void;
+  setLanguage: (lang: AppLanguage) => void;
+  markLessonComplete: (topicId: TopicId) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   setVehicleCategory: (cat: VehicleCategory) => void;
   setDailyGoal: (goal: number) => void;
@@ -197,7 +201,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setCountry = useCallback((code: CountryCode, subRegionId?: string) => {
     const nextCountry = COUNTRIES[code];
     const nextSub = subRegionId ?? nextCountry.subRegions[0].id;
-    const nextLang = code === 'il' && nextSub === 'il-he' ? 'he' : code === 'il' ? 'en' : 'en';
+    let nextLang: AppLanguage = 'en';
+    if (nextSub === 'il-he') nextLang = 'he';
+    else if (nextSub === 'eu-de') nextLang = 'de';
+    else if (nextSub === 'eu-fr') nextLang = 'fr';
     setState((prev) => ({
       ...prev,
       countryCode: code,
@@ -206,12 +213,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const setLanguage = useCallback((lang: 'en' | 'he') => {
+  const setLanguage = useCallback((lang: AppLanguage) => {
     setState((prev) => ({
       ...prev,
       language: lang,
       subRegionId: prev.countryCode === 'il' ? (lang === 'he' ? 'il-he' : 'il-en') : prev.subRegionId,
     }));
+  }, []);
+
+  const markLessonComplete = useCallback((topicId: TopicId) => {
+    setState((prev) => {
+      const already = prev.completedLessons.includes(topicId);
+      const nextLessons = already ? prev.completedLessons : [...prev.completedLessons, topicId];
+      const nextPct = Math.round((nextLessons.length / 6) * 100);
+      const entry: TestHistoryEntry = {
+        id: `theory-${topicId}-${Date.now()}`,
+        dateLabel: 'Today',
+        timestamp: Date.now(),
+        mode: 'theory',
+        topicId,
+        scorePercent: Math.max(60, nextPct),
+        passed: true,
+        totalQuestions: 1,
+        correctCount: 1,
+        countryCode: prev.countryCode,
+      };
+      return {
+        ...prev,
+        completedLessons: nextLessons,
+        testHistory: [...prev.testHistory, entry],
+      };
+    });
   }, []);
 
   const updateProfile = useCallback((patch: Partial<UserProfile>) => {
@@ -344,6 +376,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         showToast,
         setCountry,
         setLanguage,
+        markLessonComplete,
         updateProfile,
         setVehicleCategory,
         setDailyGoal,

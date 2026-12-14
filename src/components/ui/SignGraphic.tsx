@@ -133,6 +133,59 @@ export function SignGraphic({
         </svg>
       );
 
+    case 'priority-road':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <polygon points="40,6 74,40 40,74 6,40" fill="#FFFFFF" stroke="#1A1918" strokeWidth="2.5" />
+          <polygon points="40,17 63,40 40,63 17,40" fill="#F5B433" stroke="#1A1918" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'no-parking':
+      if (isMutcd) {
+        return (
+          <svg viewBox="0 0 80 80" className={className}>
+            <rect x="14" y="8" width="52" height="64" rx="6" fill="#FFFFFF" stroke="#1A1918" strokeWidth="3" />
+            <text x="40" y="49" textAnchor="middle" fill="#1A1918" fontSize="30" fontWeight="800">
+              P
+            </text>
+            <circle cx="40" cy="40" r="21" fill="none" stroke="#DC2626" strokeWidth="5" />
+            <line x1="25" y1="25" x2="55" y2="55" stroke="#DC2626" strokeWidth="5" />
+          </svg>
+        );
+      }
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" stroke="#DC2626" strokeWidth="7.5" />
+          <line x1="18" y1="18" x2="62" y2="62" stroke="#DC2626" strokeWidth="7" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'minimum-speed':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <text x="40" y="49" textAnchor="middle" fill="#FFFFFF" fontSize="26" fontWeight="800">
+            {speedText}
+          </text>
+        </svg>
+      );
+
+    case 'roundabout-mandatory':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <path
+            d="M40 20A20 20 0 1 1 21 47"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+          />
+          <polygon points="16,42 27,42 21,53" fill="#FFFFFF" />
+        </svg>
+      );
+
     default: {
       // Warning signs: Yellow Diamond (MUTCD) vs Red-bordered White Triangle (Vienna)
       const renderSymbol = () => {
@@ -192,6 +245,23 @@ export function SignGraphic({
                 <circle cx="31" cy="48" r="5.5" />
                 <circle cx="49" cy="48" r="5.5" />
                 <path d="M31 48L38 38H46L49 48M38 38L41 48" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            );
+          case 'roadworks':
+            return (
+              <g>
+                <circle cx="36" cy="31" r="3.5" fill="#1A1918" />
+                <path d="M36 35L32 50M35 40L44 45L50 53" stroke="#1A1918" strokeWidth="3.2" strokeLinecap="round" />
+                <polygon points="44,54 54,54 49,47" fill="#1A1918" />
+              </g>
+            );
+          case 'steep-hill':
+            return (
+              <g>
+                <polygon points="24,52 56,52 56,36" fill="#1A1918" />
+                <text x="38" y="34" textAnchor="middle" fill="#1A1918" fontSize="9.5" fontWeight="800">
+                  10%
+                </text>
               </g>
             );
           default:

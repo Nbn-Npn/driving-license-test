@@ -95,7 +95,7 @@ export function TheoryScreen({
 
           <button
             type="button"
-            onClick={() => onNavigate({ name: 'test-options', topicId: 'rules' })}
+            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'rules' })}
             className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
           >
             <HighwayBridge3D className="w-14 h-14 mb-2" />
@@ -104,12 +104,12 @@ export function TheoryScreen({
                 {isRtl ? 'ספר התאוריה' : 'Road Code'}
               </h3>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                {rulesStat.seen}/{rulesStat.total} Questions
+                Study Lesson • {rulesStat.total} rules
               </p>
               <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${Math.max(15, Math.round((rulesStat.seen / Math.max(1, rulesStat.total)) * 100))}%` }}
+                  style={{ width: `${state.completedLessons.includes('rules') ? 100 : Math.max(20, Math.round((rulesStat.seen / Math.max(1, rulesStat.total)) * 100))}%` }}
                 />
               </div>
             </div>
@@ -117,7 +117,7 @@ export function TheoryScreen({
 
           <button
             type="button"
-            onClick={() => onNavigate({ name: 'test-options', topicId: 'alertness' })}
+            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'alertness' })}
             className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
           >
             <WardenEye3D className="w-14 h-14 mb-2" />
@@ -126,12 +126,12 @@ export function TheoryScreen({
                 {isRtl ? 'ערנות וראייה' : 'Alertness'}
               </h3>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                {alertStat.seen}/{alertStat.total} Questions
+                Study Lesson • {alertStat.total} rules
               </p>
               <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${Math.max(12, Math.round((alertStat.seen / Math.max(1, alertStat.total)) * 100))}%` }}
+                  style={{ width: `${state.completedLessons.includes('alertness') ? 100 : Math.max(15, Math.round((alertStat.seen / Math.max(1, alertStat.total)) * 100))}%` }}
                 />
               </div>
             </div>
@@ -139,7 +139,7 @@ export function TheoryScreen({
 
           <button
             type="button"
-            onClick={() => onNavigate({ name: 'test-options', topicId: 'intersections' })}
+            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'intersections' })}
             className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
           >
             <Crossroads3D className="w-14 h-14 mb-2" />
@@ -148,12 +148,12 @@ export function TheoryScreen({
                 {isRtl ? 'צמתים וכיכרות' : 'Crossroads'}
               </h3>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                {interStat.seen}/{interStat.total} Questions
+                Study Lesson • {interStat.total} rules
               </p>
               <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${Math.max(12, Math.round((interStat.seen / Math.max(1, interStat.total)) * 100))}%` }}
+                  style={{ width: `${state.completedLessons.includes('intersections') ? 100 : Math.max(15, Math.round((interStat.seen / Math.max(1, interStat.total)) * 100))}%` }}
                 />
               </div>
             </div>
@@ -226,7 +226,7 @@ export function TheoryTopicsScreen({
             <button
               key={topic.id}
               type="button"
-              onClick={() => onNavigate({ name: 'test-options', topicId: topic.id })}
+              onClick={() => onNavigate({ name: 'theory-lesson', topicId: topic.id })}
               className="w-full bg-white rounded-[20px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">

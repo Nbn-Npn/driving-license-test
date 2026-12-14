@@ -1,5 +1,7 @@
 export type CountryCode = 'uk' | 'us' | 'au' | 'il' | 'eu';
 
+export type AppLanguage = 'en' | 'de' | 'fr' | 'he';
+
 export type VehicleCategory = 'car' | 'motorcycle' | 'lgv' | 'pcv';
 
 export type TopicId =
@@ -15,6 +17,7 @@ export type AppTab = 'overview' | 'theory' | 'practice' | 'progress';
 export type ActiveRoute =
   | { name: 'tab'; tab: AppTab }
   | { name: 'theory-topics' }
+  | { name: 'theory-lesson'; topicId: TopicId }
   | { name: 'road-signs' }
   | { name: 'test-options'; topicId: TopicId | 'random' | 'mistakes' | 'bookmarks' | 'marathon' | 'mock' }
   | { name: 'quiz'; session: QuizSession }
@@ -71,7 +74,13 @@ export type SignVisualId =
   | 'one-way'
   | 'keep-left-right'
   | 'cyclists'
-  | 'motorway-end';
+  | 'motorway-end'
+  | 'priority-road'
+  | 'no-parking'
+  | 'minimum-speed'
+  | 'roundabout-mandatory'
+  | 'roadworks'
+  | 'steep-hill';
 
 export type ScenarioVisualId =
   | 'box-junction'
@@ -91,11 +100,17 @@ export interface Question {
   subRegions?: string[];
   vehicleCategories?: VehicleCategory[];
   prompt: string;
+  promptDe?: string;
+  promptFr?: string;
   promptHe?: string;
   options: string[];
+  optionsDe?: string[];
+  optionsFr?: string[];
   optionsHe?: string[];
   correctIndex: number;
   explanation: string;
+  explanationDe?: string;
+  explanationFr?: string;
   explanationHe?: string;
   signId?: SignVisualId;
   scenarioId?: ScenarioVisualId;
@@ -223,9 +238,10 @@ export interface AppState {
   profile: UserProfile;
   countryCode: CountryCode;
   subRegionId: string;
-  language: 'en' | 'he';
+  language: AppLanguage;
   dailyGoal: number;
   weekActivity: DayActivity[];
+  completedLessons: TopicId[];
   questionStats: Record<string, QuestionStat>;
   bookmarks: string[];
   hazardScores: Record<string, number>; // clipId -> best score out of 5

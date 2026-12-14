@@ -59,12 +59,25 @@ export function TestOptionsScreen({
     let pool = [...basePool];
     if (state.settings.showOnlyMistaken && topicId !== 'mistakes') {
       const mistaken = pool.filter((q) => (state.questionStats[q.id]?.incorrect ?? 0) > 0);
-      if (mistaken.length > 0) pool = mistaken;
+      if (mistaken.length >= 3) {
+        pool = mistaken;
+      } else if (mistaken.length > 0) {
+        showToast('Fewer than 3 mistakes — including topic questions too', 'default');
+      }
     }
 
     if (pool.length === 0) {
-      showToast('No questions in this filter yet — loading mixed questions instead', 'default');
+      showToast('No items in this filter yet — loading mixed questions', 'default');
       pool = [...allForCountry];
+    }
+
+    // Ensure every practice/mock session has a meaningful multi-question set (at least 10)
+    if (pool.length < 10 && allForCountry.length >= 10) {
+      const existingIds = new Set(pool.map((q) => q.id));
+      const extras = allForCountry
+        .filter((q) => !existingIds.has(q.id))
+        .sort(() => Math.random() - 0.5);
+      pool = [...pool, ...extras.slice(0, 10 - pool.length)];
     }
 
     if (state.settings.shuffleQuestions || topicId === 'random' || topicId === 'mock') {

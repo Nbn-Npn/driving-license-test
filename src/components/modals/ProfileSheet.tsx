@@ -85,33 +85,37 @@ export function ProfileSheet({
               <span className="text-[12.5px] font-bold text-[#0F503C]">{country.name}</span>
             </div>
 
-            {country.supportsHebrew && (
-              <div className="px-4 py-3.5 flex items-center justify-between">
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">
-                  Exam Language (שפה)
-                </span>
-                <div className="flex gap-1 bg-[#F0EFEA] p-1 rounded-full">
+            <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+              <span className="text-[14.5px] font-semibold text-[#1A1918]">
+                Language
+              </span>
+              <div className="flex gap-1 bg-[#F0EFEA] p-1 rounded-full">
+                {(
+                  [
+                    { id: 'en' as const, label: 'EN' },
+                    { id: 'de' as const, label: 'DE' },
+                    { id: 'fr' as const, label: 'FR' },
+                    ...(country.supportsHebrew ? [{ id: 'he' as const, label: 'עב' }] : []),
+                  ]
+                ).map((opt) => (
                   <button
+                    key={opt.id}
                     type="button"
-                    onClick={() => setLanguage('en')}
+                    onClick={() => {
+                      setLanguage(opt.id);
+                      showToast(`Language switched to ${opt.label}`, 'default');
+                    }}
                     className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
-                      state.language === 'en' ? 'bg-white text-[#1A1918]' : 'text-[#6E6D6B]'
+                      state.language === opt.id
+                        ? 'bg-white text-[#1A1918] shadow-xs'
+                        : 'text-[#6E6D6B]'
                     }`}
                   >
-                    EN
+                    {opt.label}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setLanguage('he')}
-                    className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
-                      state.language === 'he' ? 'bg-white text-[#1A1918]' : 'text-[#6E6D6B]'
-                    }`}
-                  >
-                    עברית
-                  </button>
-                </div>
+                ))}
               </div>
-            )}
+            </div>
 
             <button
               type="button"

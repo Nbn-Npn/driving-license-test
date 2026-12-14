@@ -1,6 +1,7 @@
-import type { CountryConfig, Question, TopicId } from '../types/app';
+import type { AppLanguage, CountryConfig, Question, TopicId } from '../types/app';
+import { buildExpandedQuestionBank } from './generatedQuestions';
 
-export const QUESTIONS: Question[] = [
+export const CORE_QUESTIONS: Question[] = [
   // ========================
   // 1. ROAD & TRAFFIC SIGNS (signs)
   // ========================
@@ -1360,7 +1361,255 @@ export const QUESTIONS: Question[] = [
     explanationHe:
       'התמרור מוצב לפני צמתים מרומזרים שאינם נראים מרחוק, כדי שתאט ותיערך לעצירה בזמן.',
   },
+
+  // ========================
+  // GERMAN / FRENCH / EU + ADDITIONAL SIGNS & SCENARIOS
+  // ========================
+  {
+    id: 'q-eu-rettungsgasse',
+    topicId: 'rules',
+    countries: ['eu'],
+    prompt: 'Traffic comes to a standstill on a three-lane German/European motorway. How must you form an emergency rescue lane (Rettungsgasse)?',
+    promptDe: 'Auf einer dreispurigen Autobahn bildet sich ein Stau. Wie müssen Sie die Rettungsgasse bilden?',
+    promptFr: 'Sur une autoroute à trois voies bloquée par un bouchon, comment former le couloir de secours ?',
+    options: [
+      'Left lane pulls left; middle and right lanes pull to the right',
+      'Only the middle lane moves onto the hard shoulder',
+      'All vehicles pull to the left edge',
+      'Wait until you hear a siren before moving',
+    ],
+    optionsDe: [
+      'Linker Fahrstreifen nach links, mittlerer und rechter Fahrstreifen nach rechts',
+      'Nur der mittlere Fahrstreifen fährt auf den Seitenstreifen',
+      'Alle Fahrzeuge fahren ganz nach links',
+      'Erst ausweichen, wenn ein Martinshorn zu hören ist',
+    ],
+    optionsFr: [
+      'La voie de gauche serre à gauche ; les voies du milieu et de droite serrent à droite',
+      'Seule la voie du milieu se déporte sur la bande d’arrêt d’urgence',
+      'Tous les véhicules se serrent à gauche',
+      'Attendre d’entendre une sirène avant de bouger',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Under German StVO §11 and EU rescue-lane laws, the rescue corridor MUST be formed immediately as traffic slows between the far-left lane and all other lanes.',
+    explanationDe:
+      'Nach § 11 StVO muss die Rettungsgasse schon bei Schrittgeschwindigkeit zwischen dem äußersten linken und allen übrigen Fahrstreifen gebildet werden.',
+    explanationFr:
+      'Le couloir de secours se forme dès le ralentissement entre la voie la plus à gauche et toutes les autres voies.',
+  },
+  {
+    id: 'q-eu-autobahn-advice',
+    topicId: 'rules',
+    countries: ['eu'],
+    prompt: 'On sections of the German Autobahn with no posted speed limit, what is the recommended advisory speed (Richtgeschwindigkeit) for cars?',
+    promptDe: 'Welche Richtgeschwindigkeit gilt für Pkw auf Autobahnabschnitten ohne Tempolimit?',
+    promptFr: 'Quelle est la vitesse conseillée sur les portions d’autoroute allemande sans limitation ?',
+    options: ['100 km/h', '120 km/h', '130 km/h', '150 km/h'],
+    optionsDe: ['100 km/h', '120 km/h', '130 km/h', '150 km/h'],
+    optionsFr: ['100 km/h', '120 km/h', '130 km/h', '150 km/h'],
+    correctIndex: 2,
+    explanation:
+      '130 km/h is the official Richtgeschwindigkeit. Exceeding it is not illegal where unlimited, but increases liability if an accident occurs.',
+    explanationDe:
+      '130 km/h ist die empfohlene Richtgeschwindigkeit. Bei höherer Geschwindigkeit droht im Unfallfall eine Mithaftung.',
+    explanationFr:
+      '130 km/h est la vitesse conseillée. La dépasser augmente la responsabilité civile en cas d’accident.',
+  },
+  {
+    id: 'q-eu-france-rain',
+    topicId: 'rules',
+    countries: ['eu'],
+    prompt: 'In France (Code de la Route), when rain falls on a motorway normally limited to 130 km/h, what is the mandatory reduced limit?',
+    promptDe: 'Auf französischen Autobahnen gilt bei Regen statt 130 km/h welches Tempolimit?',
+    promptFr: 'En France, par temps de pluie sur une autoroute normalement limitée à 130 km/h, quelle est la limite maximale ?',
+    options: ['90 km/h', '100 km/h', '110 km/h', '120 km/h'],
+    optionsDe: ['90 km/h', '100 km/h', '110 km/h', '120 km/h'],
+    optionsFr: ['90 km/h', '100 km/h', '110 km/h', '120 km/h'],
+    correctIndex: 2,
+    explanation:
+      'In France, motorway limits drop from 130 km/h to 110 km/h in rain/wet weather (and 100 km/h on 110 km/h dual carriageways).',
+    explanationDe:
+      'Bei Regen sinkt das Tempolimit auf französischen Autobahnen von 130 km/h auf 110 km/h.',
+    explanationFr:
+      'Par temps de pluie, la vitesse maximale sur autoroute passe de 130 km/h à 110 km/h.',
+  },
+  {
+    id: 'q-eu-alcohol-novice',
+    topicId: 'safety',
+    countries: ['eu'],
+    prompt: 'What is the legal blood alcohol limit in Germany during the 2-year probationary period (Probezeit) or for drivers under 21?',
+    promptDe: 'Welche Promillegrenze gilt in Deutschland in der Probezeit und für Fahrer unter 21 Jahren?',
+    promptFr: 'Quelle est la limite d’alcoolémie en Allemagne pour les jeunes conducteurs (Probezeit / moins de 21 ans) ?',
+    options: ['0.00‰ (Zero tolerance)', '0.02‰', '0.05‰', '0.08‰'],
+    optionsDe: ['0,00 ‰ (absolutes Alkoholverbot)', '0,2 ‰', '0,5 ‰', '0,8 ‰'],
+    optionsFr: ['0,00 g/L (tolérance zéro)', '0,2 g/L', '0,5 g/L', '0,8 g/L'],
+    correctIndex: 0,
+    explanation:
+      'Germany enforces a strict 0.00‰ absolute zero-alcohol rule for novice drivers in Probezeit and anyone under 21.',
+    explanationDe:
+      'Für Fahranfänger in der Probezeit und Personen unter 21 Jahren gilt in Deutschland die 0,0-Promille-Grenze.',
+    explanationFr:
+      'L’Allemagne applique une tolérance zéro (0,00 g/L) pendant la période probatoire et avant 21 ans.',
+  },
+  {
+    id: 'q-sign-priority-road',
+    topicId: 'signs',
+    signId: 'priority-road',
+    prompt: 'What does this yellow-and-white diamond Priority Road sign indicate?',
+    promptDe: 'Was zeigt dieses gelb-weiße rautenförmige Verkehrszeichen (Vorfahrtstraße) an?',
+    promptFr: 'Qu’indique ce panneau losange jaune à bordure blanche (route prioritaire) ?',
+    promptHe: 'מה מורה תמרור מעוין צהוב-לבן זה?',
+    options: [
+      'You have right-of-way over cross traffic at upcoming junctions until cancelled',
+      'All vehicles must stop at the next intersection',
+      'Pedestrian-only zone ahead',
+      'Slippery surface ahead',
+    ],
+    optionsDe: [
+      'Sie haben an den folgenden Kreuzungen und Einmündungen Vorfahrt bis zur Aufhebung',
+      'An der nächsten Kreuzung müssen alle Fahrzeuge anhalten',
+      'Fußgängerzone voraus',
+      'Schleudergefahr voraus',
+    ],
+    optionsFr: [
+      'Vous êtes prioritaire aux prochaines intersections jusqu’au panneau de fin de priorité',
+      'Tous les véhicules doivent marquer l’arrêt',
+      'Zone piétonne devant vous',
+      'Chaussée glissante',
+    ],
+    optionsHe: [
+      'זכות הקדימה בצמתים הקרובים נתונה לך עד לתמרור ביטול',
+      'חובה לעצור בכל צומת קרוב',
+      'מדרחוב להולכי רגל בלבד',
+      'סכנת החלקה',
+    ],
+    correctIndex: 0,
+    explanation:
+      'The Priority Road diamond grants priority at subsequent intersections until an End of Priority Road sign appears.',
+    explanationDe:
+      'Zeichen 306 (Vorfahrtstraße) gewährt Ihnen an folgenden Kreuzungen Vorfahrt, bis es durch Zeichen 307 aufgehoben wird.',
+    explanationFr:
+      'Le panneau AB6 indique une route à caractère prioritaire jusqu’au panneau de fin de priorité.',
+  },
+  {
+    id: 'q-sign-roadworks',
+    topicId: 'signs',
+    signId: 'roadworks',
+    prompt: 'When you see this Roadworks warning sign, what should you expect ahead?',
+    promptDe: 'Womit müssen Sie bei diesem Gefahrzeichen „Arbeitsstelle“ rechnen?',
+    promptFr: 'À quoi devez-vous vous attendre après ce panneau de travaux ?',
+    options: [
+      'Workers, narrowed lanes, loose gravel, and temporary lower speed limits',
+      'Automatic motorway toll gates',
+      'End of all speed restrictions',
+      'Priority over oncoming traffic in single-lane zones',
+    ],
+    optionsDe: [
+      'Bauarbeiter, verengte Fahrstreifen, Rollsplitt und vorübergehende Tempolimits',
+      'Automatische Mautstation',
+      'Aufhebung aller Geschwindigkeitsbegrenzungen',
+      'Automatische Vorfahrt in Engstellen',
+    ],
+    optionsFr: [
+      'Des ouvriers, des voies rétrécies, des gravillons et des limitations temporaires',
+      'Un péage autoroutier',
+      'La fin de toute limitation de vitesse',
+      'Une priorité absolue en sens unique alterné',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Reduce speed early, maintain extra following distance, and watch for workers and narrowed lanes.',
+  },
+  {
+    id: 'q-sign-steep-hill',
+    topicId: 'safety',
+    signId: 'steep-hill',
+    prompt: 'You approach a Steep Hill Downwards (10%) sign. What is the safest driving technique?',
+    promptDe: 'Sie nähern sich einem starken Gefälle (10 %). Was ist die sicherste Fahrweise?',
+    promptFr: 'Vous abordez une forte descente (10 %). Quelle est la conduite la plus sûre ?',
+    options: [
+      'Select a lower gear early to use engine braking and avoid overheating the brakes',
+      'Shift into neutral to let the vehicle roll smoothly',
+      'Hold the clutch pedal down continuously',
+      'Use cruise control at maximum speed',
+    ],
+    optionsDe: [
+      'Rechtzeitig herunterschalten, um die Motorbremse zu nutzen und Bremsüberhitzung zu vermeiden',
+      'In den Leerlauf schalten',
+      'Kupplung dauerhaft durchtreten',
+      'Tempomat auf Höchstgeschwindigkeit stellen',
+    ],
+    optionsFr: [
+      'Rétrograder tôt pour utiliser le frein moteur et éviter la surchauffe des freins',
+      'Passer au point mort',
+      'Maintenir l’embrayage enfoncé',
+      'Activer le régulateur de vitesse',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Engine braking in a lower gear controls descent speed safely without causing brake fade.',
+  },
+  {
+    id: 'q-int-roundabout-exit',
+    topicId: 'intersections',
+    signId: 'roundabout-mandatory',
+    prompt: 'When leaving a multi-lane roundabout, when should you activate your exit indicator?',
+    promptDe: 'Wann müssen Sie beim Verlassen eines Kreisverkehrs blinken?',
+    promptFr: 'Quand devez-vous mettre votre clignotant pour sortir d’un rond-point ?',
+    options: [
+      'Never — indicators are not used in roundabouts',
+      'Just after passing the exit immediately before your intended exit',
+      'Only before entering the roundabout',
+      'Hazard lights throughout the entire circle',
+    ],
+    optionsDe: [
+      'Gar nicht — im Kreisverkehr wird nicht geblinkt',
+      'Unmittelbar nach dem Passieren der Ausfahrt vor Ihrer gewünschten Ausfahrt',
+      'Nur vor der Einfahrt in den Kreisverkehr',
+      'Warnblinkanlage während der gesamten Fahrt',
+    ],
+    optionsFr: [
+      'Jamais dans un giratoire',
+      'Juste après avoir dépassé la sortie précédant celle que vous empruntez',
+      'Uniquement avant d’entrer',
+      'Feux de détresse en permanence',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Signalling as you pass the preceding exit tells waiting drivers clearly that you are leaving, improving traffic flow and safety.',
+  },
+  {
+    id: 'q-vuln-school-bus-universal',
+    topicId: 'vulnerable',
+    prompt: 'Why must you exercise extreme caution when passing a stopped public or school bus?',
+    promptDe: 'Warum ist beim Vorbeifahren an einem haltenden Linien- oder Schulbus besondere Vorsicht geboten?',
+    promptFr: 'Pourquoi faut-il redoubler de prudence en passant près d’un bus arrêté ?',
+    options: [
+      'Passengers or children may step out unexpectedly from in front of or behind the bus',
+      'Buses never use mirrors',
+      'Buses always reverse after stopping',
+      'Only at night',
+    ],
+    optionsDe: [
+      'Fahrgäste oder Kinder könnten plötzlich vor oder hinter dem Bus auf die Fahrbahn treten',
+      'Busse haben keine Spiegel',
+      'Busse setzen nach jedem Halt zurück',
+      'Nur nachts',
+    ],
+    optionsFr: [
+      'Des passagers ou des enfants peuvent traverser soudainement devant ou derrière le bus',
+      'Les bus n’ont pas de rétroviseurs',
+      'Les bus reculent toujours après un arrêt',
+      'Uniquement la nuit',
+    ],
+    correctIndex: 0,
+    explanation:
+      'A stopped bus blocks both your view and the pedestrians’ view of oncoming traffic. Slow down and prepare to stop.',
+  },
 ];
+
+export const QUESTIONS: Question[] = [...CORE_QUESTIONS, ...buildExpandedQuestionBank()];
 
 function interpolateText(text: string, country: CountryConfig): string {
   const isLeft = country.drivingSide === 'left';
@@ -1385,17 +1634,40 @@ export function getQuestionsForCountry(country: CountryConfig, topicFilter?: Top
   });
 }
 
-export function formatQuestion(q: Question, country: CountryConfig, language: 'en' | 'he') {
-  const useHebrew = language === 'he' && country.supportsHebrew && q.promptHe;
-  const rawPrompt = useHebrew ? q.promptHe! : q.prompt;
-  const rawOptions = useHebrew && q.optionsHe ? q.optionsHe : q.options;
-  const rawExplanation = useHebrew && q.explanationHe ? q.explanationHe : q.explanation;
+export function formatQuestion(q: Question, country: CountryConfig, language: AppLanguage) {
+  const useHe = language === 'he' && country.supportsHebrew && q.promptHe;
+  const useDe = language === 'de' && q.promptDe;
+  const useFr = language === 'fr' && q.promptFr;
+
+  const rawPrompt = useHe
+    ? q.promptHe!
+    : useDe
+      ? q.promptDe!
+      : useFr
+        ? q.promptFr!
+        : q.prompt;
+  const rawOptions =
+    useHe && q.optionsHe
+      ? q.optionsHe
+      : useDe && q.optionsDe
+        ? q.optionsDe
+        : useFr && q.optionsFr
+          ? q.optionsFr
+          : q.options;
+  const rawExplanation =
+    useHe && q.explanationHe
+      ? q.explanationHe
+      : useDe && q.explanationDe
+        ? q.explanationDe
+        : useFr && q.explanationFr
+          ? q.explanationFr
+          : q.explanation;
 
   return {
     ...q,
     prompt: interpolateText(rawPrompt, country),
     options: rawOptions.map((opt) => interpolateText(opt, country)),
     explanation: interpolateText(rawExplanation, country),
-    isRtl: Boolean(useHebrew),
+    isRtl: Boolean(useHe),
   };
 }

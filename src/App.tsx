@@ -1,41 +1,165 @@
+import { App as CapApp } from '@capacitor/app';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { GoalSheet } from './components/modals/GoalSheet';
 import { PaywallSheet } from './components/modals/PaywallSheet';
 import { ProfileSheet } from './components/modals/ProfileSheet';
+import { BottomSheet } from './components/ui/BottomSheet';
 import { ToastHost } from './components/ui/Controls';
 import { FloatingTabBar } from './components/ui/FloatingTabBar';
 import { GreenWayLogo } from './components/ui/Icons3D';
+import { getUiStrings } from './data/i18n';
 import { HazardListScreen, HazardPlayerScreen } from './screens/HazardPlayerScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { PracticeScreen } from './screens/PracticeScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
-import { ResultsScreen } from './screens/ResultsScreen';
 import { QuizScreen } from './screens/QuizScreen';
+import { ResultsScreen } from './screens/ResultsScreen';
 import { TestOptionsScreen } from './screens/TestOptionsScreen';
+import { TheoryLessonScreen } from './screens/TheoryLessonScreen';
 import { RoadSignsScreen, TheoryScreen, TheoryTopicsScreen } from './screens/TheoryScreen';
 import { AppProvider, useAppStore } from './store/useAppStore';
 import type { ActiveRoute, AppTab } from './types/app';
+
+const TAB_ORDER: AppTab[] = ['overview', 'theory', 'practice', 'progress'];
 
 function GreenWayShell() {
   const { state, country, isRtl, updateProfile } = useAppStore();
   const [route, setRoute] = useState<ActiveRoute>({ name: 'tab', tab: 'overview' });
   const [showOnboardingOverride, setShowOnboardingOverride] = useState(false);
+  const [swipeDir, setSwipeDir] = useState<number>(0);
 
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
   const [paywallSheetOpen, setPaywallSheetOpen] = useState(false);
   const [goalSheetOpen, setGoalSheetOpen] = useState(false);
+  const [quitSheetOpen, setQuitSheetOpen] = useState(false);
+
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const showOnboarding = !state.profile.onboardingDone || showOnboardingOverride;
   const currentTab: AppTab = route.name === 'tab' ? route.tab : 'practice';
   const showTabBar = !showOnboarding && route.name === 'tab';
+  const ui = getUiStrings(state.language);
 
   useEffect(() => {
     document.title = `Driving License Test - ${country.name}`;
   }, [country.name]);
 
-  const goTab = (tab: AppTab) => setRoute({ name: 'tab', tab });
+  const goTab = useCallback(
+    (tab: AppTab) => {
+      if (route.name === 'tab') {
+        const prevIdx = TAB_ORDER.indexOf(route.tab);
+        const nextIdx = TAB_ORDER.indexOf(tab);
+        setSwipeDir(nextIdx >= prevIdx ? 1 : -1);
+      } else {
+        setSwipeDir(0);
+      }
+      setRoute({ name: 'tab', tab });
+    },
+    [route],
+  );
+
+  // Android Hardware Back Button Handler
+  useEffect(() => {
+    let listenerHandle: { remove: () => Promise<void> } | null = null;
+
+    const handleBack = () => {
+      if (quitSheetOpen) {
+        setQuitSheetOpen(false);
+        return;
+      }
+      if (profileSheetOpen) {
+        setProfileSheetOpen(false);
+        return;
+      }
+      if (paywallSheetOpen) {
+        setPaywallSheetOpen(false);
+        return;
+      }
+      if (goalSheetOpen) {
+        setGoalSheetOpen(false);
+        return;
+      }
+
+      if (showOnboarding) {
+        setQuitSheetOpen(true);
+        return;
+      }
+
+      switch (route.name) {
+        case 'theory-lesson':
+          setRoute({ name: 'theory-topics' });
+          return;
+        case 'theory-topics':
+        case 'road-signs':
+          goTab('theory');
+          return;
+        case 'test-options':
+        case 'results':
+        case 'hazard-list':
+        case 'quiz':
+          goTab('practice');
+          return;
+        case 'hazard-player':
+          setRoute({ name: 'hazard-list' });
+          return;
+        case 'tab':
+          if (route.tab !== 'overview') {
+            goTab('overview');
+          } else {
+            setQuitSheetOpen(true);
+          }
+          return;
+      }
+    };
+
+    CapApp.addListener('backButton', handleBack)
+      .then((handle) => {
+        listenerHandle = handle;
+      })
+      .catch(() => {
+        // Running in web browser without Capacitor native bridge
+      });
+
+    return () => {
+      if (listenerHandle) {
+        void listenerHandle.remove();
+      }
+    };
+  }, [
+    route,
+    showOnboarding,
+    quitSheetOpen,
+    profileSheetOpen,
+    paywallSheetOpen,
+    goalSheetOpen,
+    goTab,
+  ]);
+
+  // Horizontal Swipe Between Root Tabs
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!showTabBar || e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!showTabBar || !touchStartRef.current || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    const idx = TAB_ORDER.indexOf(currentTab);
+    const step = isRtl ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1;
+    const nextIdx = idx + step;
+    if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+      goTab(TAB_ORDER[nextIdx]);
+    }
+  };
 
   return (
     <div className="min-h-screen w-full bg-[#EAEAE6] flex flex-col items-center justify-center sm:py-6 sm:px-4">
@@ -53,7 +177,11 @@ function GreenWayShell() {
       </div>
 
       {/* Mobile Viewport Frame */}
-      <main className="relative w-full max-w-[430px] min-h-screen sm:min-h-[600px] sm:h-[min(844px,calc(100vh-88px))] bg-[#F7F7F5] sm:rounded-[40px] sm:border-[6px] sm:border-[#1A1918] sm:shadow-2xl overflow-hidden flex flex-col">
+      <main
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full max-w-[430px] min-h-screen sm:min-h-[600px] sm:h-[min(844px,calc(100vh-88px))] bg-[#F7F7F5] sm:rounded-[40px] sm:border-[6px] sm:border-[#1A1918] sm:shadow-2xl overflow-hidden flex flex-col"
+      >
         <ToastHost />
 
         {/* Scrollable Screen Container */}
@@ -70,10 +198,10 @@ function GreenWayShell() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={route.name === 'tab' ? `tab-${route.tab}` : route.name}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+                initial={{ opacity: 0, x: route.name === 'tab' ? swipeDir * 28 : 0, y: route.name === 'tab' ? 0 : 8 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                exit={{ opacity: 0, x: route.name === 'tab' ? -swipeDir * 20 : 0, y: route.name === 'tab' ? 0 : -6 }}
+                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
                 className="min-h-full"
               >
                 {route.name === 'tab' && route.tab === 'overview' && (
@@ -108,6 +236,14 @@ function GreenWayShell() {
 
                 {route.name === 'theory-topics' && (
                   <TheoryTopicsScreen onBack={() => goTab('theory')} onNavigate={setRoute} />
+                )}
+
+                {route.name === 'theory-lesson' && (
+                  <TheoryLessonScreen
+                    topicId={route.topicId}
+                    onBack={() => setRoute({ name: 'theory-topics' })}
+                    onNavigate={setRoute}
+                  />
                 )}
 
                 {route.name === 'road-signs' && (
@@ -183,6 +319,34 @@ function GreenWayShell() {
           onClose={() => setPaywallSheetOpen(false)}
         />
         <GoalSheet open={goalSheetOpen} onClose={() => setGoalSheetOpen(false)} />
+
+        {/* Quit App Confirmation Sheet (Android Back on Home) */}
+        <BottomSheet
+          open={quitSheetOpen}
+          onClose={() => setQuitSheetOpen(false)}
+          title={ui.quitTitle}
+          subtitle={ui.quitSubtitle}
+        >
+          <div className="space-y-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setQuitSheetOpen(false)}
+              className="w-full py-3.5 rounded-full bg-[#1A1918] text-white text-[15px] font-bold cursor-pointer"
+            >
+              {ui.stayInApp}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setQuitSheetOpen(false);
+                void CapApp.exitApp();
+              }}
+              className="w-full py-3.5 rounded-full bg-[#FDECEC] text-[#DC2626] text-[15px] font-bold cursor-pointer"
+            >
+              {ui.exitApp}
+            </button>
+          </div>
+        </BottomSheet>
       </main>
     </div>
   );

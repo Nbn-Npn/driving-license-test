@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { BookOpen, Compass, LayoutGrid, TrendingUp } from 'lucide-react';
+import { getUiStrings } from '../../data/i18n';
+import { useAppStore } from '../../store/useAppStore';
 import type { AppTab } from '../../types/app';
 
 interface FloatingTabBarProps {
@@ -8,14 +10,17 @@ interface FloatingTabBarProps {
   isRtl?: boolean;
 }
 
-const TABS: { id: AppTab; label: string; labelHe: string; icon: typeof LayoutGrid }[] = [
-  { id: 'overview', label: 'Overview', labelHe: 'ראשי', icon: LayoutGrid },
-  { id: 'theory', label: 'Theory', labelHe: 'תאוריה', icon: BookOpen },
-  { id: 'practice', label: 'Practice', labelHe: 'תרגול', icon: Compass },
-  { id: 'progress', label: 'My Progress', labelHe: 'התקדמות', icon: TrendingUp },
-];
+export function FloatingTabBar({ activeTab, onSelect }: FloatingTabBarProps) {
+  const { state } = useAppStore();
+  const ui = getUiStrings(state.language);
 
-export function FloatingTabBar({ activeTab, onSelect, isRtl = false }: FloatingTabBarProps) {
+  const TABS: { id: AppTab; label: string; icon: typeof LayoutGrid }[] = [
+    { id: 'overview', label: ui.tabs.overview, icon: LayoutGrid },
+    { id: 'theory', label: ui.tabs.theory, icon: BookOpen },
+    { id: 'practice', label: ui.tabs.practice, icon: Compass },
+    { id: 'progress', label: ui.tabs.progress, icon: TrendingUp },
+  ];
+
   return (
     <div
       className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 flex justify-center px-4"
@@ -23,7 +28,7 @@ export function FloatingTabBar({ activeTab, onSelect, isRtl = false }: FloatingT
     >
       <nav
         aria-label="Primary Navigation"
-        className="pointer-events-auto w-full max-w-[396px] rounded-full bg-white/88 backdrop-blur-xl border border-black/[0.06] gw-shadow-float p-1.5 flex items-center justify-between gap-1"
+        className="pointer-events-auto w-full max-w-[396px] rounded-full bg-white/90 backdrop-blur-xl border border-black/[0.06] gw-shadow-float p-1.5 flex items-center justify-between gap-1"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -53,7 +58,7 @@ export function FloatingTabBar({ activeTab, onSelect, isRtl = false }: FloatingT
                   isActive ? 'text-[#1A1918]' : 'text-[#6E6D6B]'
                 }`}
               >
-                {isRtl ? tab.labelHe : tab.label}
+                {tab.label}
               </span>
             </button>
           );
