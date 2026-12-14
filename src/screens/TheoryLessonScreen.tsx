@@ -1,5 +1,6 @@
-import { ArrowLeft, BookOpen, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 import { getUiStrings } from '../data/i18n';
+import { REGIONAL_STATUTORY_PACKS } from '../data/regionalTheoryPacks';
 import { getTopicLesson } from '../data/theoryLessons';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute, TopicId } from '../types/app';
@@ -18,6 +19,7 @@ export function TheoryLessonScreen({
   const lesson = getTopicLesson(topicId, country, state.language);
   const ui = getUiStrings(state.language);
   const isCompleted = state.completedLessons.includes(topicId);
+  const statutory = REGIONAL_STATUTORY_PACKS[country.code];
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-10">
@@ -54,6 +56,29 @@ export function TheoryLessonScreen({
 
       {/* Study Cards */}
       <div className="space-y-3.5">
+        {statutory && (
+          <section className="bg-white rounded-[22px] p-4 gw-shadow-card border border-[#0F503C]/15 space-y-2">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#0F503C]">
+              <ShieldAlert className="w-4 h-4" />
+              {country.flag} {country.name} Statutory Snapshot
+            </div>
+            <p className="text-[12.5px] text-[#1A1918] leading-snug">
+              <strong>Speeds:</strong> {statutory.speedSummary}
+            </p>
+            <p className="text-[12.5px] text-[#1A1918] leading-snug">
+              <strong>Alcohol (BAC):</strong> {statutory.bacLimit}
+            </p>
+            <p className="text-[12.5px] text-[#6E6D6B] leading-snug">
+              <strong>Points / Caps:</strong> {statutory.demeritSystem}
+            </p>
+            {statutory.recentReform && (
+              <div className="px-3 py-2 rounded-[12px] bg-[#E8F3EE] text-[#0F503C] text-[12px] font-bold leading-snug">
+                2025–2027 Update: {statutory.recentReform}
+              </div>
+            )}
+          </section>
+        )}
+
         {lesson.cards.map((card, idx) => (
           <section key={idx} className="bg-white rounded-[22px] p-4 gw-shadow-card space-y-2.5">
             <h2 className="text-[16px] font-extrabold text-[#1A1918]">{card.heading}</h2>

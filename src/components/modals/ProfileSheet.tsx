@@ -1,5 +1,6 @@
 import { ChevronRight, Crown, HelpCircle, Mail, RotateCcw, ShieldCheck, User, Car } from 'lucide-react';
 import { isOfficialExamLanguage, STUDY_LANGUAGES } from '../../data/countries';
+import { REGIONAL_STATUTORY_PACKS } from '../../data/regionalTheoryPacks';
 import { useAppStore } from '../../store/useAppStore';
 import type { AppLanguage } from '../../types/app';
 import { BottomSheet } from '../ui/BottomSheet';
@@ -231,6 +232,12 @@ export function ProfileSheet({
               </div>
             </button>
           </div>
+
+          <p className="mt-3 px-2 text-[11px] text-[#9E9D9A] leading-relaxed">
+            Independent exam preparation app — not affiliated with, sponsored by, or endorsed by{' '}
+            {country.authority}.{' '}
+            {REGIONAL_STATUTORY_PACKS[country.code]?.attributionNote ?? ''}
+          </p>
         </div>
       </div>
     </BottomSheet>
