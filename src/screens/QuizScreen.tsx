@@ -36,6 +36,7 @@ export function QuizScreen({
   const [secondsLeft, setSecondsLeft] = useState<number>(initialSession.durationSec);
   const [showLeaveSheet, setShowLeaveSheet] = useState(false);
   const [showExplainSheet, setShowExplainSheet] = useState(false);
+  const [dualText, setDualText] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const currentQuestionRaw = useMemo(
@@ -46,6 +47,10 @@ export function QuizScreen({
   const question = useMemo(
     () => formatQuestion(currentQuestionRaw, country, state.language),
     [currentQuestionRaw, country, state.language],
+  );
+  const englishQuestion = useMemo(
+    () => formatQuestion(currentQuestionRaw, country, 'en'),
+    [currentQuestionRaw, country],
   );
 
   // Countdown Timer
@@ -103,14 +108,45 @@ export function QuizScreen({
 
   const finishQuiz = () => {
     let correctCount = 0;
+    let weightedEarned = 0;
+    let weightedTotal = 0;
+    let safetyErrors = 0;
+    let rightOfWayErrors = 0;
+    let critical4PtMisses = 0;
+
     for (const qId of session.questionIds) {
       const qObj = QUESTIONS.find((item) => item.id === qId);
-      if (qObj && session.answers[qId] === qObj.correctIndex) {
+      if (!qObj) continue;
+      const pts = qObj.points ?? 1;
+      weightedTotal += pts;
+      const isCorrect = session.answers[qId] === qObj.correctIndex;
+      if (isCorrect) {
         correctCount += 1;
+        weightedEarned += pts;
+      } else {
+        if (qObj.errorCategoryFlag === 'TRAFFIC_SAFETY') safetyErrors += 1;
+        if (qObj.errorCategoryFlag === 'RIGHT_OF_WAY') rightOfWayErrors += 1;
+        if (qObj.errorCategoryFlag === 'CRITICAL_4PT' || pts === 4) critical4PtMisses += 1;
       }
     }
+
     const total = Math.max(1, session.questionIds.length);
-    const scorePercent = Math.round((correctCount / total) * 100);
+    const scorePercent = session.weightedScoring
+      ? Math.round((weightedEarned / Math.max(1, weightedTotal)) * 100)
+      : Math.round((correctCount / total) * 100);
+
+    let capFailureReason: string | undefined;
+    if (session.safetyErrorCap !== undefined && safetyErrors > session.safetyErrorCap) {
+      capFailureReason = `Exceeded Traffic Safety error cap (${safetyErrors}/${session.safetyErrorCap} allowed)`;
+    } else if (session.rightOfWayCap !== undefined && rightOfWayErrors > session.rightOfWayCap) {
+      capFailureReason = `Exceeded Right-of-Way error cap (${rightOfWayErrors}/${session.rightOfWayCap} allowed)`;
+    } else if (
+      session.critical4PtFailCount !== undefined &&
+      critical4PtMisses >= session.critical4PtFailCount
+    ) {
+      capFailureReason = `Missed ${critical4PtMisses} critical 4-point questions (automatic fail)`;
+    }
+
     const result: QuizResult = {
       sessionId: session.id,
       title: session.title,
@@ -122,8 +158,11 @@ export function QuizScreen({
       totalQuestions: total,
       scorePercent,
       passPercent: session.passPercent,
-      passed: scorePercent >= session.passPercent,
+      passed: scorePercent >= session.passPercent && !capFailureReason,
       elapsedSec: Math.max(1, session.durationSec - secondsLeft),
+      weightedPointsEarned: session.weightedScoring ? weightedEarned : undefined,
+      weightedPointsTotal: session.weightedScoring ? weightedTotal : undefined,
+      capFailureReason,
     };
     recordQuizResult(result);
     onComplete(result);
@@ -161,6 +200,17 @@ export function QuizScreen({
           </div>
 
           <div className="flex items-center gap-1.5">
+            {state.language !== 'en' && (
+              <button
+                type="button"
+                onClick={() => setDualText((d) => !d)}
+                className={`h-9 px-2.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-colors ${
+                  dualText ? 'bg-[#0F503C] text-white' : 'bg-white text-[#1A1918] gw-shadow-card'
+                }`}
+              >
+                Dual
+              </button>
+            )}
             <button
               type="button"
               onClick={speakCurrent}
@@ -210,8 +260,9 @@ export function QuizScreen({
               <button
                 key={qId}
                 type="button"
+                disabled={Boolean(session.noBacktrack && idx < session.currentIndex)}
                 onClick={() => setSession((prev) => ({ ...prev, currentIndex: idx }))}
-                className={`w-9 h-9 rounded-[11px] border shrink-0 text-[13px] font-extrabold tabular-nums flex items-center justify-center transition-all cursor-pointer ${pillStyle}`}
+                className={`w-9 h-9 rounded-[11px] border shrink-0 text-[13px] font-extrabold tabular-nums flex items-center justify-center transition-all cursor-pointer disabled:opacity-40 ${pillStyle}`}
               >
                 {idx + 1}
               </button>
@@ -248,10 +299,31 @@ export function QuizScreen({
           </div>
         )}
 
+        {/* Weighted Points / Safety Flag Badges */}
+        {(session.weightedScoring || session.noBacktrack) && (
+          <div className="flex items-center gap-1.5 mb-2">
+            {session.weightedScoring && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#ECEBE9] text-[#1A1918] text-[11px] font-extrabold tabular-nums">
+                Weight: {question.points ?? 1} pts
+              </span>
+            )}
+            {session.noBacktrack && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FDECEC] text-[#DC2626] text-[11px] font-extrabold">
+                No Backtracking
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Question Prompt */}
-        <h2 className="text-[19px] font-extrabold text-[#1A1918] leading-snug mb-4">
+        <h2 className="text-[19px] font-extrabold text-[#1A1918] leading-snug mb-3">
           {question.prompt}
         </h2>
+        {dualText && state.language !== 'en' && (
+          <p dir="ltr" className="text-[13px] font-semibold text-[#6E6D6B] mb-4 leading-snug">
+            {englishQuestion.prompt}
+          </p>
+        )}
 
         {/* Answer Option Cards */}
         <div className="space-y-2.5">
@@ -313,7 +385,7 @@ export function QuizScreen({
       <div className="mt-6 pt-3 flex items-center justify-between gap-2.5">
         <button
           type="button"
-          disabled={session.currentIndex === 0}
+          disabled={session.currentIndex === 0 || Boolean(session.noBacktrack)}
           onClick={() =>
             setSession((prev) => ({
               ...prev,

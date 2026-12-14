@@ -928,6 +928,15 @@ export function buildExpandedQuestionBank(): Question[] {
         options: rotated,
         correctIndex: rotated.indexOf(dt.a),
         explanation: dt.exp,
+        points: dt.topicId === 'safety' || dt.topicId === 'intersections' ? 3 : dt.topicId === 'vulnerable' ? 4 : 2,
+        errorCategoryFlag:
+          dt.topicId === 'safety'
+            ? 'TRAFFIC_SAFETY'
+            : dt.topicId === 'intersections'
+              ? 'RIGHT_OF_WAY'
+              : dt.topicId === 'vulnerable'
+                ? 'CRITICAL_4PT'
+                : undefined,
       });
     });
   }

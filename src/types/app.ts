@@ -65,6 +65,11 @@ export interface SubRegion {
   examMinutes: number;
   passPercent: number;
   note: string;
+  weightedScoring?: boolean;
+  safetyErrorCap?: number;
+  rightOfWayCap?: number;
+  critical4PtFailCount?: number;
+  noBacktrack?: boolean;
 }
 
 export interface CountryConfig {
@@ -148,6 +153,9 @@ export interface Question {
   signId?: SignVisualId;
   scenarioId?: ScenarioVisualId;
   lawReference?: string;
+  points?: number;
+  errorCategoryFlag?: 'TRAFFIC_SAFETY' | 'RIGHT_OF_WAY' | 'SERIOUS_FAULT' | 'CRITICAL_4PT';
+  perQuestionSec?: number;
 }
 
 export interface RoadSign {
@@ -222,6 +230,11 @@ export interface QuizSession {
   durationSec: number; // countdown seconds, 0 = untimed
   instantFeedback: boolean;
   passPercent: number;
+  weightedScoring?: boolean;
+  safetyErrorCap?: number;
+  rightOfWayCap?: number;
+  critical4PtFailCount?: number;
+  noBacktrack?: boolean;
 }
 
 export interface QuizResult {
@@ -237,6 +250,9 @@ export interface QuizResult {
   passPercent: number;
   passed: boolean;
   elapsedSec: number;
+  weightedPointsEarned?: number;
+  weightedPointsTotal?: number;
+  capFailureReason?: string;
 }
 
 export interface DayActivity {

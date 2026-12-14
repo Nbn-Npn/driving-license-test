@@ -101,6 +101,11 @@ export function TestOptionsScreen({
       durationSec: isMock ? Math.min(subRegion.examMinutes * 60, pool.length * 45) : pool.length * 60,
       instantFeedback: isMock ? false : state.settings.instantFeedback,
       passPercent: isMock ? subRegion.passPercent : 80,
+      weightedScoring: isMock ? subRegion.weightedScoring : false,
+      safetyErrorCap: isMock ? subRegion.safetyErrorCap : undefined,
+      rightOfWayCap: isMock ? subRegion.rightOfWayCap : undefined,
+      critical4PtFailCount: isMock ? subRegion.critical4PtFailCount : undefined,
+      noBacktrack: isMock ? subRegion.noBacktrack : false,
     };
 
     onNavigate({ name: 'quiz', session });

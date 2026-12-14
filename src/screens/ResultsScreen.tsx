@@ -58,8 +58,16 @@ export function ResultsScreen({
             {result.scorePercent}%
           </div>
           <p className="mt-1 text-[13px] font-semibold text-[#6E6D6B] tabular-nums">
-            {result.correctCount} / {result.totalQuestions} correct
+            {result.weightedPointsEarned !== undefined && result.weightedPointsTotal !== undefined
+              ? `${result.weightedPointsEarned} / ${result.weightedPointsTotal} weighted pts (${result.correctCount}/${result.totalQuestions} Qs)`
+              : `${result.correctCount} / ${result.totalQuestions} correct`}
           </p>
+
+          {result.capFailureReason && (
+            <div className="mt-3 px-4 py-2.5 rounded-2xl bg-[#FDECEC] text-[#DC2626] text-[12.5px] font-bold">
+              {result.capFailureReason}
+            </div>
+          )}
         </div>
 
         {/* Pass Mark Bar Card */}

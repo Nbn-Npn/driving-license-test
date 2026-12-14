@@ -371,6 +371,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         examMinutes: 30,
         passPercent: 88,
         note: '40 questions (35/40 pass, max 1 error in Traffic Safety)',
+        safetyErrorCap: 1,
       },
       {
         id: 'balt-lv',
@@ -617,6 +618,7 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         examMinutes: 45,
         passPercent: 85,
         note: '54 questions — 46/54 required (max 2 Right-of-Way errors)',
+        rightOfWayCap: 2,
       },
     ],
   },
@@ -681,6 +683,8 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         examMinutes: 25,
         passPercent: 92,
         note: '32 questions in 25 min — 68/74 weighted points required',
+        weightedScoring: true,
+        noBacktrack: true,
       },
       {
         id: 'cz-all',
@@ -690,6 +694,8 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
         examMinutes: 30,
         passPercent: 86,
         note: '25 questions in 30 min — 43/50 weighted points required',
+        weightedScoring: true,
+        critical4PtFailCount: 2,
       },
     ],
   },
