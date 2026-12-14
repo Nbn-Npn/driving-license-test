@@ -8,6 +8,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
+import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
@@ -26,6 +27,7 @@ export function OverviewScreen({
   onOpenPaywall: () => void;
 }) {
   const { state, country, subRegion, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const questions = getQuestionsForCountry(country);
   const rulesQuestions = questions.filter((q) => q.topicId === 'rules');
   const seenRules = rulesQuestions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
@@ -44,7 +46,7 @@ export function OverviewScreen({
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
-        title={isRtl ? `היי, ${state.profile.name}` : `Hey, ${state.profile.name}`}
+        title={`${ui.hey}, ${state.profile.name}`}
         onOpenProfile={onOpenProfile}
       />
 

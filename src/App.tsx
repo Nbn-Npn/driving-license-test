@@ -89,8 +89,6 @@ function GreenWayShell() {
 
       switch (route.name) {
         case 'theory-lesson':
-          setRoute({ name: 'theory-topics' });
-          return;
         case 'theory-topics':
         case 'road-signs':
           goTab('theory');
@@ -152,7 +150,7 @@ function GreenWayShell() {
     const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
     touchStartRef.current = null;
 
-    if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+    if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
     const idx = TAB_ORDER.indexOf(currentTab);
     const step = isRtl ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1;
     const nextIdx = idx + step;
@@ -195,13 +193,13 @@ function GreenWayShell() {
               }}
             />
           ) : (
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={route.name === 'tab' ? `tab-${route.tab}` : route.name}
-                initial={{ opacity: 0, x: route.name === 'tab' ? swipeDir * 28 : 0, y: route.name === 'tab' ? 0 : 8 }}
+                initial={{ opacity: 0.7, x: route.name === 'tab' ? swipeDir * 24 : 0, y: route.name === 'tab' ? 0 : 6 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                exit={{ opacity: 0, x: route.name === 'tab' ? -swipeDir * 20 : 0, y: route.name === 'tab' ? 0 : -6 }}
-                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                exit={{ opacity: 0, x: route.name === 'tab' ? -swipeDir * 16 : 0, y: route.name === 'tab' ? 0 : -4 }}
+                transition={{ duration: 0.14, ease: [0.2, 0.9, 0.3, 1] }}
                 className="min-h-full"
               >
                 {route.name === 'tab' && route.tab === 'overview' && (
@@ -241,7 +239,7 @@ function GreenWayShell() {
                 {route.name === 'theory-lesson' && (
                   <TheoryLessonScreen
                     topicId={route.topicId}
-                    onBack={() => setRoute({ name: 'theory-topics' })}
+                    onBack={() => goTab('theory')}
                     onNavigate={setRoute}
                   />
                 )}

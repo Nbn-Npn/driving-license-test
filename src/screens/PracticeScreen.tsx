@@ -1,5 +1,6 @@
 import { Bookmark, ChevronRight, Lock, RotateCcw, Shuffle, Zap } from 'lucide-react';
 import { HAZARD_CLIPS } from '../data/hazardClips';
+import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
@@ -16,6 +17,7 @@ export function PracticeScreen({
   onOpenPaywall: () => void;
 }) {
   const { state, country, subRegion, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const questions = getQuestionsForCountry(country);
   const seenCount = questions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
   const theoryPct = Math.round((seenCount / Math.max(1, questions.length)) * 100);
@@ -31,7 +33,7 @@ export function PracticeScreen({
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
-        title={isRtl ? 'תרגול' : 'Practice'}
+        title={ui.practiceTitle}
         onOpenProfile={onOpenProfile}
       />
 

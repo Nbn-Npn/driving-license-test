@@ -1,5 +1,6 @@
 import type { AppLanguage, CountryConfig, Question, TopicId } from '../types/app';
 import { buildExpandedQuestionBank } from './generatedQuestions';
+import { applyLanguagePack } from './languagePacks';
 
 export const CORE_QUESTIONS: Question[] = [
   // ========================
@@ -1639,13 +1640,15 @@ export function formatQuestion(q: Question, country: CountryConfig, language: Ap
   const useDe = language === 'de' && q.promptDe;
   const useFr = language === 'fr' && q.promptFr;
 
+  const hasExactTranslation = Boolean(useHe || useDe || useFr);
+
   const rawPrompt = useHe
     ? q.promptHe!
     : useDe
       ? q.promptDe!
       : useFr
         ? q.promptFr!
-        : q.prompt;
+        : applyLanguagePack(q.prompt, language, true);
   const rawOptions =
     useHe && q.optionsHe
       ? q.optionsHe
@@ -1653,7 +1656,7 @@ export function formatQuestion(q: Question, country: CountryConfig, language: Ap
         ? q.optionsDe
         : useFr && q.optionsFr
           ? q.optionsFr
-          : q.options;
+          : q.options.map((o) => applyLanguagePack(o, language, false));
   const rawExplanation =
     useHe && q.explanationHe
       ? q.explanationHe
@@ -1661,13 +1664,14 @@ export function formatQuestion(q: Question, country: CountryConfig, language: Ap
         ? q.explanationDe
         : useFr && q.explanationFr
           ? q.explanationFr
-          : q.explanation;
+          : applyLanguagePack(q.explanation, language, false);
 
   return {
     ...q,
     prompt: interpolateText(rawPrompt, country),
     options: rawOptions.map((opt) => interpolateText(opt, country)),
     explanation: interpolateText(rawExplanation, country),
-    isRtl: Boolean(useHe),
+    isRtl: language === 'he' || language === 'ar' || language === 'ur',
+    hasExactTranslation,
   };
 }

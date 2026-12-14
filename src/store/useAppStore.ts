@@ -27,6 +27,7 @@ const INITIAL_STATE: AppState = {
   countryCode: 'uk',
   subRegionId: 'uk-gb',
   language: 'en',
+  downloadedLanguages: ['en'],
   dailyGoal: 15,
   completedLessons: ['signs'],
   weekActivity: [
@@ -150,6 +151,7 @@ interface AppContextValue {
   showToast: (message: string, tone?: ToastItem['tone']) => void;
   setCountry: (code: CountryCode, subRegionId?: string) => void;
   setLanguage: (lang: AppLanguage) => void;
+  downloadAndSetLanguage: (lang: AppLanguage) => Promise<void>;
   markLessonComplete: (topicId: TopicId) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   setVehicleCategory: (cat: VehicleCategory) => void;
@@ -218,9 +220,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({
       ...prev,
       language: lang,
+      downloadedLanguages: prev.downloadedLanguages.includes(lang)
+        ? prev.downloadedLanguages
+        : [...prev.downloadedLanguages, lang],
       subRegionId: prev.countryCode === 'il' ? (lang === 'he' ? 'il-he' : 'il-en') : prev.subRegionId,
     }));
   }, []);
+
+  const downloadAndSetLanguage = useCallback(
+    async (lang: AppLanguage) => {
+      if (state.downloadedLanguages.includes(lang)) {
+        setLanguage(lang);
+        return;
+      }
+      showToast(`Downloading ${lang.toUpperCase()} offline pack...`, 'default');
+      await new Promise((res) => setTimeout(res, 380));
+      setLanguage(lang);
+      showToast(`${lang.toUpperCase()} language pack ready offline ✓`, 'success');
+    },
+    [state.downloadedLanguages, setLanguage, showToast],
+  );
 
   const markLessonComplete = useCallback((topicId: TopicId) => {
     setState((prev) => {
@@ -377,6 +396,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         showToast,
         setCountry,
         setLanguage,
+        downloadAndSetLanguage,
         markLessonComplete,
         updateProfile,
         setVehicleCategory,

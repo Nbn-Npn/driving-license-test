@@ -23,8 +23,15 @@ export function ProfileSheet({
   onOpenPaywall: () => void;
   onRestartOnboarding: () => void;
 }) {
-  const { state, country, subRegion, initials, showToast, setLanguage, resetDemoProgress } =
-    useAppStore();
+  const {
+    state,
+    country,
+    subRegion,
+    initials,
+    showToast,
+    downloadAndSetLanguage,
+    resetDemoProgress,
+  } = useAppStore();
 
   return (
     <BottomSheet open={open} onClose={onClose} maxHeightClass="max-h-[90vh]">
@@ -103,17 +110,18 @@ export function ProfileSheet({
                 value={state.language}
                 onChange={(e) => {
                   const next = e.target.value as AppLanguage;
-                  setLanguage(next);
-                  const lbl = STUDY_LANGUAGES.find((l) => l.id === next)?.name ?? next;
-                  showToast(`Language switched to ${lbl}`, 'default');
+                  void downloadAndSetLanguage(next);
                 }}
                 className="bg-[#F0EFEA] rounded-full px-3 py-1.5 text-[12.5px] font-bold text-[#1A1918] outline-none cursor-pointer"
               >
-                {STUDY_LANGUAGES.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.nativeName} ({opt.name})
-                  </option>
-                ))}
+                {STUDY_LANGUAGES.map((opt) => {
+                  const cached = state.downloadedLanguages.includes(opt.id);
+                  return (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.nativeName} ({opt.name}) {cached ? '✓' : '↓'}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 

@@ -1,4 +1,6 @@
 import type { AppLanguage, CountryConfig, SignVisualId, TopicId } from '../types/app';
+import { getUiStrings } from './i18n';
+import { applyLanguagePack } from './languagePacks';
 
 export interface LessonCard {
   heading: string;
@@ -331,5 +333,22 @@ export function getTopicLesson(
     },
   };
 
-  return lessons[topicId];
+  const base = lessons[topicId];
+  const uiTopic = getUiStrings(lang).topics[topicId];
+  if (lang === 'en') return base;
+
+  return {
+    ...base,
+    title: uiTopic.title,
+    summary:
+      lang === 'de' || lang === 'fr' || lang === 'he'
+        ? base.summary
+        : `${uiTopic.subtitle} — ${applyLanguagePack(base.summary, lang, false)}`,
+    cards: base.cards.map((c) => ({
+      ...c,
+      heading: applyLanguagePack(c.heading, lang, false),
+      body: applyLanguagePack(c.body, lang, false),
+      keyFact: c.keyFact ? applyLanguagePack(c.keyFact, lang, false) : undefined,
+    })),
+  };
 }

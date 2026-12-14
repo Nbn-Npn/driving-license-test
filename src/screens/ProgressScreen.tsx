@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { TOPICS } from '../data/countries';
 import { HAZARD_CLIPS } from '../data/hazardClips';
+import { getUiStrings } from '../data/i18n';
 import { useAppStore } from '../store/useAppStore';
 import { SegmentedControl, SplineChart, TopHeader } from '../components/ui/Controls';
 
@@ -13,6 +14,7 @@ export function ProgressScreen({
   onOpenProfile: () => void;
 }) {
   const { state, country, subRegion, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const [tab, setTab] = useState<'theory' | 'practice' | 'exam'>('practice');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [monthIdx, setMonthIdx] = useState(1);
@@ -46,7 +48,7 @@ export function ProgressScreen({
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
-        title={isRtl ? 'ההתקדמות שלי' : 'My Progress'}
+        title={ui.progressTitle}
         onOpenProfile={onOpenProfile}
       />
 

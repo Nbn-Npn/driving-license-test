@@ -288,6 +288,7 @@ export interface AppState {
   countryCode: CountryCode;
   subRegionId: string;
   language: AppLanguage;
+  downloadedLanguages: AppLanguage[];
   dailyGoal: number;
   weekActivity: DayActivity[];
   completedLessons: TopicId[];

@@ -17,6 +17,7 @@ import {
   isOfficialExamLanguage,
   STUDY_LANGUAGES,
 } from '../data/countries';
+import { LANGUAGE_PACKS } from '../data/languagePacks';
 import { useAppStore } from '../store/useAppStore';
 import type { VehicleCategory } from '../types/app';
 import { GreenWayLogo, LicensePen3D } from '../components/ui/Icons3D';
@@ -33,7 +34,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
     state,
     country,
     setCountry,
-    setLanguage,
+    downloadAndSetLanguage,
     setVehicleCategory,
     updateProfile,
     showToast,
@@ -238,11 +239,13 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                 {sortedLanguages.map((lang) => {
                   const selected = state.language === lang.id;
                   const isOfficial = isOfficialExamLanguage(country, lang.id);
+                  const isCached = state.downloadedLanguages.includes(lang.id);
+                  const packSize = LANGUAGE_PACKS[lang.id]?.sizeLabel ?? '150 KB';
                   return (
                     <button
                       key={lang.id}
                       type="button"
-                      onClick={() => setLanguage(lang.id)}
+                      onClick={() => void downloadAndSetLanguage(lang.id)}
                       className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F7F7F5]"
                     >
                       <div className="min-w-0">
@@ -254,15 +257,20 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                             ({lang.nativeName})
                           </span>
                         </div>
-                        <span
-                          className={`inline-block mt-0.5 text-[10.5px] font-extrabold px-2 py-0.5 rounded-full ${
-                            isOfficial
-                              ? 'bg-[#E8F3EE] text-[#0F503C]'
-                              : 'bg-[#ECEBE9] text-[#6E6D6B]'
-                          }`}
-                        >
-                          {isOfficial ? 'Official Exam Language' : 'Study Language Only'}
-                        </span>
+                        <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className={`inline-block text-[10.5px] font-extrabold px-2 py-0.5 rounded-full ${
+                              isOfficial
+                                ? 'bg-[#E8F3EE] text-[#0F503C]'
+                                : 'bg-[#ECEBE9] text-[#6E6D6B]'
+                            }`}
+                          >
+                            {isOfficial ? 'Official Exam Language' : 'Study Language Only'}
+                          </span>
+                          <span className="text-[10.5px] font-bold text-[#9E9D9A]">
+                            {isCached ? '• Offline ✓' : `• Download ${packSize}`}
+                          </span>
+                        </div>
                       </div>
 
                       <div

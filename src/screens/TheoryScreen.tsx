@@ -1,19 +1,13 @@
 import { ArrowLeft, CheckCircle2, ChevronRight, Search } from 'lucide-react';
 import { useState } from 'react';
 import { TOPICS } from '../data/countries';
+import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { ROAD_SIGNS } from '../data/signs';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
 import { ProgressRing, TopHeader } from '../components/ui/Controls';
-import {
-  BookStack3D,
-  Crossroads3D,
-  HighwayBridge3D,
-  TopicIllustration,
-  TrafficLight3D,
-  WardenEye3D,
-} from '../components/ui/Icons3D';
+import { TopicIllustration, TrafficLight3D } from '../components/ui/Icons3D';
 import { SignGraphic } from '../components/ui/SignGraphic';
 
 export function TheoryScreen({
@@ -24,140 +18,105 @@ export function TheoryScreen({
   onOpenProfile: () => void;
 }) {
   const { state, country, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const questions = getQuestionsForCountry(country);
-
-  const countTopic = (topicId: string) => {
-    const list = questions.filter((q) => q.topicId === topicId);
-    const seen = list.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
-    return { total: list.length, seen };
-  };
-
-  const signsStat = countTopic('signs');
-  const rulesStat = countTopic('rules');
-  const alertStat = countTopic('alertness');
-  const interStat = countTopic('intersections');
+  const seenTotal = questions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-32">
       <TopHeader
-        title={isRtl ? 'תאוריה' : 'Theory'}
+        title={ui.theoryHubTitle}
         onOpenProfile={onOpenProfile}
       />
 
-      <div className="space-y-4">
-        {/* Featured Wide Card */}
-        <div className="bg-white rounded-[24px] p-5 gw-shadow-card flex items-center justify-between gap-3">
-          <div className="space-y-2 max-w-[64%]">
-            <span className="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#0F503C]">
-              {country.flag} {country.handbookName}
-            </span>
-            <h2 className="text-[20px] font-extrabold text-[#1A1918] leading-tight">
-              {isRtl ? 'כל חוקי התנועה' : 'Traffic Rules'}
-            </h2>
-            <p className="text-[12.5px] text-[#6E6D6B] leading-snug">
-              Complete structured modules adapted to {country.authority} standards.
-            </p>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'theory-topics' })}
-              className="mt-1 inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1A1918] text-white text-[13px] font-bold active:scale-95 transition-transform cursor-pointer"
-            >
-              {isRtl ? 'לכל הנושאים' : 'Explore'}
-              <ChevronRight className="w-4 h-4" />
-            </button>
+      <div className="space-y-3.5">
+        {/* 4-Column Stat Strip directly on Theory main page */}
+        <div className="bg-white rounded-[20px] p-3.5 gw-shadow-card grid grid-cols-4 gap-2 text-center">
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{TOPICS.length}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Modules</p>
           </div>
-          <BookStack3D className="w-24 h-24 shrink-0" />
+          <div>
+            <p className="text-[17px] font-extrabold text-[#0F503C] tabular-nums">
+              {state.completedLessons.length}/{TOPICS.length}
+            </p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Studied</p>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{questions.length}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Questions</p>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{seenTotal}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Seen</p>
+          </div>
         </div>
 
-        {/* 2x2 Category Grid matching Behance Theory Hub */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'road-signs' })}
-            className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
-          >
-            <TrafficLight3D className="w-14 h-14 mb-2" />
-            <div>
-              <h3 className="text-[15.5px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'לוח תמרורים' : 'Road Signs'}
-              </h3>
-              <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                {ROAD_SIGNS.length} {country.signStandard === 'mutcd' ? 'MUTCD' : 'Vienna'} signs
-              </p>
-              <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${Math.max(20, Math.round((signsStat.seen / Math.max(1, signsStat.total)) * 100))}%` }}
-                />
-              </div>
+        {/* Road Signs Visual Reference Card */}
+        <button
+          type="button"
+          onClick={() => onNavigate({ name: 'road-signs' })}
+          className="w-full bg-white rounded-[22px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-13 h-13 rounded-[16px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
+              <TrafficLight3D className="w-11 h-11" />
             </div>
-          </button>
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-extrabold text-[#1A1918] truncate">
+                {ui.roadSigns}
+              </h2>
+              <p className="text-[12px] text-[#6E6D6B] truncate">
+                {ROAD_SIGNS.length} {country.signStandard === 'mutcd' ? 'MUTCD' : 'Vienna'} visual sign cards
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
+        </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'rules' })}
-            className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
-          >
-            <HighwayBridge3D className="w-14 h-14 mb-2" />
-            <div>
-              <h3 className="text-[15.5px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'ספר התאוריה' : 'Road Code'}
-              </h3>
-              <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                Study Lesson • {rulesStat.total} rules
-              </p>
-              <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${state.completedLessons.includes('rules') ? 100 : Math.max(20, Math.round((rulesStat.seen / Math.max(1, rulesStat.total)) * 100))}%` }}
-                />
-              </div>
-            </div>
-          </button>
+        {/* ALL 6 Theory Modules directly on the Main Theory Page */}
+        <div className="space-y-2.5">
+          {TOPICS.map((topic) => {
+            const list = questions.filter((q) => q.topicId === topic.id);
+            const isStudied = state.completedLessons.includes(topic.id);
+            const localizedTopic = ui.topics[topic.id];
 
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'alertness' })}
-            className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
-          >
-            <WardenEye3D className="w-14 h-14 mb-2" />
-            <div>
-              <h3 className="text-[15.5px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'ערנות וראייה' : 'Alertness'}
-              </h3>
-              <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                Study Lesson • {alertStat.total} rules
-              </p>
-              <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${state.completedLessons.includes('alertness') ? 100 : Math.max(15, Math.round((alertStat.seen / Math.max(1, alertStat.total)) * 100))}%` }}
-                />
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'intersections' })}
-            className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
-          >
-            <Crossroads3D className="w-14 h-14 mb-2" />
-            <div>
-              <h3 className="text-[15.5px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'צמתים וכיכרות' : 'Crossroads'}
-              </h3>
-              <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                Study Lesson • {interStat.total} rules
-              </p>
-              <div className="mt-2.5 h-1.5 rounded-full bg-[#ECEBE9] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#0F503C]"
-                  style={{ width: `${state.completedLessons.includes('intersections') ? 100 : Math.max(15, Math.round((interStat.seen / Math.max(1, interStat.total)) * 100))}%` }}
-                />
-              </div>
-            </div>
-          </button>
+            return (
+              <button
+                key={topic.id}
+                type="button"
+                onClick={() => onNavigate({ name: 'theory-lesson', topicId: topic.id })}
+                className="w-full bg-white rounded-[20px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-13 h-13 rounded-[14px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
+                    <TopicIllustration kind={topic.illustration} className="w-11 h-11" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[15.5px] font-extrabold text-[#1A1918] truncate">
+                      {localizedTopic.title}
+                    </h3>
+                    <p className="text-[12px] text-[#6E6D6B] line-clamp-1">
+                      {localizedTopic.subtitle}
+                    </p>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      {isStudied ? (
+                        <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F503C]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {ui.lessonCompleted}
+                        </span>
+                      ) : (
+                        <span className="text-[11.5px] font-bold text-[#6E6D6B] tabular-nums">
+                          Study Cards • {list.length} Qs
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -172,13 +131,13 @@ export function TheoryTopicsScreen({
   onNavigate: (route: ActiveRoute) => void;
 }) {
   const { state, country, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const questions = getQuestionsForCountry(country);
   const seenTotal = questions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
   const pct = Math.round((seenTotal / Math.max(1, questions.length)) * 100);
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-10">
-      {/* Sub-flow Header */}
       <div className="pt-2 pb-4 flex items-center justify-between">
         <button
           type="button"
@@ -187,41 +146,13 @@ export function TheoryTopicsScreen({
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-[18px] font-extrabold text-[#1A1918]">
-          {isRtl ? 'נושאי לימוד' : 'Theory Topics'}
-        </h1>
+        <h1 className="text-[18px] font-extrabold text-[#1A1918]">{ui.theoryHubTitle}</h1>
         <ProgressRing percent={pct} />
       </div>
 
-      {/* 4-column Stat Strip */}
-      <div className="bg-white rounded-[20px] p-3.5 gw-shadow-card grid grid-cols-4 gap-2 text-center mb-4">
-        <div>
-          <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{TOPICS.length}</p>
-          <p className="text-[11px] font-medium text-[#6E6D6B]">Topics</p>
-        </div>
-        <div>
-          <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{questions.length}</p>
-          <p className="text-[11px] font-medium text-[#6E6D6B]">Questions</p>
-        </div>
-        <div>
-          <p className="text-[17px] font-extrabold text-[#0F503C] tabular-nums">{seenTotal}</p>
-          <p className="text-[11px] font-medium text-[#6E6D6B]">Seen</p>
-        </div>
-        <div>
-          <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">
-            {Math.max(0, questions.length - seenTotal)}
-          </p>
-          <p className="text-[11px] font-medium text-[#6E6D6B]">Not Seen</p>
-        </div>
-      </div>
-
-      {/* Topic List */}
       <div className="space-y-3">
         {TOPICS.map((topic) => {
-          const list = questions.filter((q) => q.topicId === topic.id);
-          const seen = list.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
-          const completed = list.length > 0 && seen >= list.length;
-
+          const localizedTopic = ui.topics[topic.id];
           return (
             <button
               key={topic.id}
@@ -230,28 +161,14 @@ export function TheoryTopicsScreen({
               className="w-full bg-white rounded-[20px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-13 h-13 rounded-[14px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
-                  <TopicIllustration kind={topic.illustration} className="w-11 h-11" />
-                </div>
+                <TopicIllustration kind={topic.illustration} className="w-11 h-11 shrink-0" />
                 <div className="min-w-0">
                   <h3 className="text-[15.5px] font-extrabold text-[#1A1918] truncate">
-                    {isRtl ? topic.titleHe : topic.title}
+                    {localizedTopic.title}
                   </h3>
                   <p className="text-[12px] text-[#6E6D6B] line-clamp-1">
-                    {isRtl ? topic.subtitleHe : topic.subtitle}
+                    {localizedTopic.subtitle}
                   </p>
-                  <div className="mt-1.5 flex items-center gap-1.5">
-                    {completed ? (
-                      <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F503C]">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Completed
-                      </span>
-                    ) : (
-                      <span className="text-[11.5px] font-bold text-[#6E6D6B] tabular-nums">
-                        {seen}/{list.length} Questions
-                      </span>
-                    )}
-                  </div>
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
@@ -270,7 +187,8 @@ export function RoadSignsScreen({
   onBack: () => void;
   onStartSignsQuiz: () => void;
 }) {
-  const { country, isRtl } = useAppStore();
+  const { state, country, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const [filter, setFilter] = useState<'all' | 'warning' | 'regulatory' | 'priority'>('all');
   const [query, setQuery] = useState('');
 
@@ -295,9 +213,7 @@ export function RoadSignsScreen({
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="text-center">
-          <h1 className="text-[17px] font-extrabold text-[#1A1918]">
-            {isRtl ? 'תמרורי דרך' : 'Road & Traffic Signs'}
-          </h1>
+          <h1 className="text-[17px] font-extrabold text-[#1A1918]">{ui.roadSigns}</h1>
           <p className="text-[11px] font-bold text-[#0F503C]">
             {country.flag} {country.signStandard === 'mutcd' ? 'MUTCD Standard' : 'Vienna Convention'}
           </p>
