@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --pine-teal: #0F503C;
+  --pine-teal-soft: #E8F3EE;
+  --carbon-black: #1A1918;
+  --lime-acid: #B8E94A;
+  --berry-pink: #D13D8A;
+  --canvas: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-secondary: #ECEBE9;
+  --segmented-track: #F0EFEA;
+  --disabled: #D6D5D2;
+  --divider: #EFEFED;
+  --text-primary: #1A1918;
+  --text-secondary: #6E6D6B;
+  --text-muted: #9E9D9A;
+  --ios-green: #25C15A;
+  --danger: #DC2626;
+  --danger-soft: #FDECEC;
+  --gold: #F5B433;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #EAEAE6;
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', 'Heebo', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.gw-shadow-card {
+  box-shadow:
+    0 1px 2px rgba(26, 25, 24, 0.04),
+    0 8px 24px -6px rgba(26, 25, 24, 0.05);
+}
+
+.gw-shadow-float {
+  box-shadow:
+    0 4px 12px rgba(26, 25, 24, 0.08),
+    0 18px 36px -8px rgba(26, 25, 24, 0.14);
+}
+
+.gw-shadow-sheet {
+  box-shadow:
+    0 -4px 28px rgba(26, 25, 24, 0.14),
+    0 -1px 4px rgba(26, 25, 24, 0.05);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

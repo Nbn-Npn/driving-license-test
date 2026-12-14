@@ -1,0 +1,234 @@
+export type CountryCode = 'uk' | 'us' | 'au' | 'il' | 'eu';
+
+export type VehicleCategory = 'car' | 'motorcycle' | 'lgv' | 'pcv';
+
+export type TopicId =
+  | 'signs'
+  | 'rules'
+  | 'alertness'
+  | 'safety'
+  | 'intersections'
+  | 'vulnerable';
+
+export type AppTab = 'overview' | 'theory' | 'practice' | 'progress';
+
+export type ActiveRoute =
+  | { name: 'tab'; tab: AppTab }
+  | { name: 'theory-topics' }
+  | { name: 'road-signs' }
+  | { name: 'test-options'; topicId: TopicId | 'random' | 'mistakes' | 'bookmarks' | 'marathon' | 'mock' }
+  | { name: 'quiz'; session: QuizSession }
+  | { name: 'results'; result: QuizResult }
+  | { name: 'hazard-list' }
+  | { name: 'hazard-player'; clipId: string };
+
+export interface SubRegion {
+  id: string;
+  name: string;
+  authority: string;
+  examQuestions: number;
+  examMinutes: number;
+  passPercent: number;
+  note: string;
+}
+
+export interface CountryConfig {
+  code: CountryCode;
+  name: string;
+  nativeName?: string;
+  flag: string;
+  authority: string;
+  drivingSide: 'left' | 'right';
+  speedUnit: 'mph' | 'km/h';
+  distanceUnit: 'feet' | 'metres';
+  signStandard: 'vienna' | 'mutcd';
+  hasHazardPerception: boolean;
+  supportsHebrew: boolean;
+  handbookName: string;
+  examName: string;
+  examQuestions: number;
+  examMinutes: number;
+  passPercent: number;
+  currency: string;
+  monthlyPrice: string;
+  lifetimePrice: string;
+  subRegions: SubRegion[];
+}
+
+export type SignVisualId =
+  | 'stop'
+  | 'give-way'
+  | 'speed-limit'
+  | 'no-entry'
+  | 'pedestrian-crossing'
+  | 'roundabout'
+  | 'school-zone'
+  | 'slippery-road'
+  | 'no-overtaking'
+  | 'rail-crossing'
+  | 'two-way-traffic'
+  | 'traffic-signals'
+  | 'one-way'
+  | 'keep-left-right'
+  | 'cyclists'
+  | 'motorway-end';
+
+export type ScenarioVisualId =
+  | 'box-junction'
+  | 'four-way-stop'
+  | 'school-bus'
+  | 'hook-turn'
+  | 'roundabout-priority'
+  | 'priorite-droite'
+  | 'following-distance'
+  | 'hydroplaning';
+
+export interface Question {
+  id: string;
+  topicId: TopicId;
+  /** Empty / undefined means universal across all 5 countries with unit/side interpolation */
+  countries?: CountryCode[];
+  subRegions?: string[];
+  vehicleCategories?: VehicleCategory[];
+  prompt: string;
+  promptHe?: string;
+  options: string[];
+  optionsHe?: string[];
+  correctIndex: number;
+  explanation: string;
+  explanationHe?: string;
+  signId?: SignVisualId;
+  scenarioId?: ScenarioVisualId;
+  lawReference?: string;
+}
+
+export interface RoadSign {
+  id: SignVisualId;
+  category: 'warning' | 'regulatory' | 'priority' | 'informational';
+  viennaName: string;
+  mutcdName: string;
+  meaning: string;
+  meaningHe?: string;
+  actionTip: string;
+  countries?: CountryCode[];
+}
+
+export interface HazardEntity {
+  type: 'pedestrian' | 'cyclist' | 'car' | 'van' | 'ball';
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  appearAt: number; // seconds
+  dangerStart: number; // seconds
+  dangerEnd: number; // seconds
+  color: string;
+  label: string;
+}
+
+export interface HazardClip {
+  id: string;
+  title: string;
+  locationLabel: string;
+  difficulty: 'Standard' | 'Challenging';
+  durationSec: number;
+  weather: 'clear' | 'rain' | 'dusk';
+  roadType: 'suburban' | 'urban' | 'roundabout' | 'crossing';
+  description: string;
+  hazardSummary: string;
+  scoringStartSec: number;
+  scoringEndSec: number;
+  entities: HazardEntity[];
+}
+
+export interface QuestionStat {
+  seen: number;
+  correct: number;
+  incorrect: number;
+  lastCorrect?: boolean;
+}
+
+export interface TestHistoryEntry {
+  id: string;
+  dateLabel: string;
+  timestamp: number;
+  mode: 'theory' | 'practice' | 'exam';
+  topicId: TopicId | 'mock' | 'mixed' | 'hazard';
+  scorePercent: number;
+  passed: boolean;
+  totalQuestions: number;
+  correctCount: number;
+  countryCode: CountryCode;
+}
+
+export interface QuizSession {
+  id: string;
+  title: string;
+  mode: 'practice' | 'exam';
+  topicId: TopicId | 'random' | 'mistakes' | 'bookmarks' | 'marathon' | 'mock';
+  questionIds: string[];
+  answers: Record<string, number>;
+  flaggedIds: string[];
+  currentIndex: number;
+  startedAt: number;
+  durationSec: number; // countdown seconds, 0 = untimed
+  instantFeedback: boolean;
+  passPercent: number;
+}
+
+export interface QuizResult {
+  sessionId: string;
+  title: string;
+  mode: 'practice' | 'exam';
+  topicId: QuizSession['topicId'];
+  questionIds: string[];
+  answers: Record<string, number>;
+  correctCount: number;
+  totalQuestions: number;
+  scorePercent: number;
+  passPercent: number;
+  passed: boolean;
+  elapsedSec: number;
+}
+
+export interface DayActivity {
+  dayNum: number;
+  dayShort: string;
+  questionsAnswered: number;
+  isToday?: boolean;
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  vehicleCategory: VehicleCategory;
+  isPremium: boolean;
+  onboardingDone: boolean;
+}
+
+export interface AppSettings {
+  showOnlyMistaken: boolean;
+  shuffleQuestions: boolean;
+  instantFeedback: boolean;
+  voiceReadAloud: boolean;
+}
+
+export interface ToastItem {
+  id: string;
+  message: string;
+  tone: 'default' | 'success' | 'danger';
+}
+
+export interface AppState {
+  profile: UserProfile;
+  countryCode: CountryCode;
+  subRegionId: string;
+  language: 'en' | 'he';
+  dailyGoal: number;
+  weekActivity: DayActivity[];
+  questionStats: Record<string, QuestionStat>;
+  bookmarks: string[];
+  hazardScores: Record<string, number>; // clipId -> best score out of 5
+  testHistory: TestHistoryEntry[];
+  settings: AppSettings;
+}

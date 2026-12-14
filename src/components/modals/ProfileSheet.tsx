@@ -1,0 +1,205 @@
+import { ChevronRight, Crown, HelpCircle, Mail, RotateCcw, ShieldCheck, User, Car } from 'lucide-react';
+import { useAppStore } from '../../store/useAppStore';
+import { BottomSheet } from '../ui/BottomSheet';
+
+const VEHICLE_LABELS = {
+  car: 'Car (B / Class C)',
+  motorcycle: 'Motorcycle (A)',
+  lgv: 'LGV / Truck',
+  pcv: 'PCV / Bus',
+};
+
+export function ProfileSheet({
+  open,
+  onClose,
+  onOpenPaywall,
+  onOpenCountry,
+  onRestartOnboarding,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onOpenPaywall: () => void;
+  onOpenCountry: () => void;
+  onRestartOnboarding: () => void;
+}) {
+  const { state, country, initials, showToast, resetDemoProgress } = useAppStore();
+
+  return (
+    <BottomSheet open={open} onClose={onClose} maxHeightClass="max-h-[90vh]">
+      <div className="flex flex-col items-center text-center pt-1 pb-5">
+        <div className="w-[74px] h-[74px] rounded-[22px] bg-[#D13D8A] text-white text-[26px] font-extrabold flex items-center justify-center shadow-sm">
+          {initials}
+        </div>
+        <h2 className="mt-3 text-[22px] font-extrabold text-[#1A1918]">
+          {state.profile.name}
+        </h2>
+        <span
+          className={`mt-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${
+            state.profile.isPremium ? 'text-[#0F503C]' : 'text-[#6E6D6B]'
+          }`}
+        >
+          {state.profile.isPremium ? 'PREMIUM MEMBER' : 'FREE STARTER PLAN'}
+        </span>
+      </div>
+
+      <div className="space-y-4">
+        {/* PERSONALIZE */}
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
+            PERSONALIZE
+          </p>
+          <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenPaywall();
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#0F503C]">
+                  <Crown className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Subscription</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[13px] font-semibold text-[#0F503C]">
+                  {state.profile.isPremium ? 'Premium' : 'Upgrade'}
+                </span>
+                <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenCountry();
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918] text-[16px]">
+                  {country.flag}
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Country & Rules</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[13px] text-[#6E6D6B]">{country.name}</span>
+                <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onRestartOnboarding();
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                  <Car className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Vehicle Type</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[13px] text-[#6E6D6B]">
+                  {VEHICLE_LABELS[state.profile.vehicleCategory]}
+                </span>
+                <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+              </div>
+            </button>
+
+            <div className="px-4 py-3.5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                  <User className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Email</span>
+              </div>
+              <span className="text-[13px] text-[#6E6D6B]">{state.profile.email}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* NEED HELP? */}
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
+            NEED HELP?
+          </p>
+          <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => showToast(`Pass tip: Aim for 90%+ in Mock Exams before booking ${country.authority}`, 'default')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                  <HelpCircle className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Tips & Exam Guide</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => showToast('Support available 24/7 at support@greenway.app', 'default')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                  <Mail className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Contact Us</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+            </button>
+          </div>
+        </div>
+
+        {/* LEGAL & RESET */}
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
+            LEGAL & DATA
+          </p>
+          <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => showToast('All study progress is saved locally on your device', 'default')}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">Privacy & Pass Guarantee</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                resetDemoProgress();
+                onClose();
+                showToast('Demo progress reset to initial state', 'default');
+              }}
+              className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:bg-[#F7F7F5]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-[10px] bg-[#FDECEC] flex items-center justify-center text-[#DC2626]">
+                  <RotateCcw className="w-4 h-4" />
+                </div>
+                <span className="text-[14.5px] font-semibold text-[#DC2626]">Reset Demo Progress</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}

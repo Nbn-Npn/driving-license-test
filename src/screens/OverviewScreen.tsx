@@ -1,0 +1,252 @@
+import { motion } from 'framer-motion';
+import {
+  Bookmark,
+  ChevronRight,
+  Flame,
+  HelpCircle,
+  RotateCcw,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
+import { getQuestionsForCountry } from '../data/questions';
+import { useAppStore } from '../store/useAppStore';
+import type { ActiveRoute } from '../types/app';
+import { TopHeader } from '../components/ui/Controls';
+import { HighwayBridge3D } from '../components/ui/Icons3D';
+
+export function OverviewScreen({
+  onNavigate,
+  onOpenCountry,
+  onOpenProfile,
+  onOpenGoal,
+  onOpenPaywall,
+}: {
+  onNavigate: (route: ActiveRoute) => void;
+  onOpenCountry: () => void;
+  onOpenProfile: () => void;
+  onOpenGoal: () => void;
+  onOpenPaywall: () => void;
+}) {
+  const { state, country, subRegion, isRtl } = useAppStore();
+  const questions = getQuestionsForCountry(country);
+  const rulesQuestions = questions.filter((q) => q.topicId === 'rules');
+  const seenRules = rulesQuestions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
+  const rulesPct = Math.max(
+    seenRules > 0 ? Math.round((seenRules / Math.max(1, rulesQuestions.length)) * 100) : 0,
+    64,
+  );
+
+  const mistakeCount = questions.filter((q) => {
+    const st = state.questionStats[q.id];
+    return st && st.incorrect > 0 && st.lastCorrect === false;
+  }).length;
+
+  const todayCount = state.weekActivity.find((d) => d.isToday)?.questionsAnswered ?? 0;
+
+  return (
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
+      <TopHeader
+        title={isRtl ? `היי, ${state.profile.name}` : `Hey, ${state.profile.name}`}
+        onOpenCountry={onOpenCountry}
+        onOpenProfile={onOpenProfile}
+      />
+
+      {/* Country Context Pill */}
+      <div className="mb-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#E8F3EE] text-[#0F503C]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-[15px]">{country.flag}</span>
+          <span className="text-[12px] font-bold truncate">
+            {subRegion.name} • {country.speedUnit}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenCountry}
+          className="text-[11.5px] font-extrabold underline underline-offset-2 shrink-0 cursor-pointer"
+        >
+          {isRtl ? 'החלף' : 'Change'}
+        </button>
+      </div>
+
+      <div className="space-y-4">
+        {/* Streak Card */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+          className="bg-white rounded-[22px] p-4 gw-shadow-card"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-[#0F503C] fill-[#B8E94A]" />
+                <h2 className="text-[17px] font-bold text-[#1A1918]">
+                  {isRtl ? 'הרצף היומי שלך' : 'Start Your Streak'}
+                </h2>
+              </div>
+              <p className="text-[13px] text-[#6E6D6B] mt-0.5 tabular-nums">
+                {todayCount}/{state.dailyGoal} {isRtl ? 'שאלות היום' : 'questions daily'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenGoal}
+              className="px-3 py-1.5 rounded-full bg-[#ECEBE9] text-[12px] font-bold text-[#1A1918] flex items-center gap-0.5 active:scale-95 transition-transform cursor-pointer"
+            >
+              {isRtl ? 'ערוך יעד' : 'Edit Goal'}
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* 7-Day Calendar Strip */}
+          <div className="mt-4 grid grid-cols-7 gap-1.5">
+            {state.weekActivity.map((day) => {
+              const completed = day.questionsAnswered >= state.dailyGoal;
+              return (
+                <div
+                  key={day.dayNum}
+                  className={`py-2 rounded-[12px] flex flex-col items-center justify-center gap-0.5 border transition-colors ${
+                    completed
+                      ? 'bg-[#0F503C] border-[#0F503C] text-white'
+                      : day.isToday
+                        ? 'bg-white border-[#1A1918] border-[1.5px] text-[#1A1918]'
+                        : 'bg-[#ECEBE9] border-transparent text-[#6E6D6B]'
+                  }`}
+                >
+                  <span className="text-[13px] font-extrabold tabular-nums leading-none">
+                    {day.dayNum}
+                  </span>
+                  <span className="text-[10px] font-semibold opacity-85">{day.dayShort}</span>
+                </div>
+              );
+            })}
+          </div>
+        </motion.section>
+
+        {/* Continue Learning Card */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.985 }}
+          onClick={() => onNavigate({ name: 'test-options', topicId: 'rules' })}
+          className="w-full text-left bg-white rounded-[22px] p-4 gw-shadow-card cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-14 h-14 rounded-[16px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
+                <HighwayBridge3D className="w-12 h-12" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F503C]">
+                  {isRtl ? 'המשך למידה' : 'Continue Learning'}
+                </span>
+                <h3 className="text-[17px] font-extrabold text-[#1A1918] truncate">
+                  {isRtl ? 'חוקי התנועה והדרך' : 'Rules of The Road'}
+                </h3>
+                <p className="text-[12.5px] text-[#6E6D6B] truncate">
+                  {country.handbookName} • {country.authority}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
+          </div>
+
+          <div className="mt-3.5 flex items-center gap-3">
+            <div className="flex-1 h-2.5 rounded-full bg-[#ECEBE9] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#0F503C] transition-all duration-500"
+                style={{ width: `${Math.min(100, rulesPct)}%` }}
+              />
+            </div>
+            <span className="text-[13px] font-extrabold text-[#0F503C] tabular-nums">
+              {rulesPct}%
+            </span>
+          </div>
+        </motion.button>
+
+        {/* Premium Banner if Free */}
+        {!state.profile.isPremium && (
+          <button
+            type="button"
+            onClick={onOpenPaywall}
+            className="w-full p-4 rounded-[22px] bg-[#0F503C] text-white flex items-center justify-between gap-3 text-left cursor-pointer active:scale-[0.985] transition-transform"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#B8E94A] text-[#1A1918] flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-[14.5px] font-extrabold">Unlock GreenWay Pass+</p>
+                <p className="text-[12px] text-white/80">
+                  Full {country.authority} bank, Hazard Clips & Pass Guarantee
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1.5 rounded-full bg-white text-[#1A1918] text-[12px] font-extrabold shrink-0">
+              {country.monthlyPrice}
+            </span>
+          </button>
+        )}
+
+        {/* More to explore */}
+        <div>
+          <h2 className="text-[16px] font-extrabold text-[#1A1918] px-1 mb-2">
+            {isRtl ? 'תרגול מהיר' : 'More to explore'}
+          </h2>
+          <div className="bg-white rounded-[22px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
+            {[
+              {
+                id: 'random' as const,
+                title: isRtl ? 'מבחן מהיר' : 'Quiz',
+                subtitle: isRtl ? '10 שאלות מעורבות' : `10 mixed ${country.authority} questions`,
+                icon: HelpCircle,
+              },
+              {
+                id: 'mistakes' as const,
+                title: isRtl ? 'בנק טעויות' : 'Mistakes',
+                subtitle:
+                  mistakeCount > 0
+                    ? `${mistakeCount} ${mistakeCount === 1 ? 'question' : 'questions'} to review`
+                    : 'Zero pending mistakes — great job!',
+                icon: RotateCcw,
+              },
+              {
+                id: 'bookmarks' as const,
+                title: isRtl ? 'מועדפים' : 'Bookmarks',
+                subtitle: `${state.bookmarks.length} saved questions`,
+                icon: Bookmark,
+              },
+              {
+                id: 'marathon' as const,
+                title: isRtl ? 'מרתון מלא' : 'Marathon',
+                subtitle: `All ${questions.length} ${country.code.toUpperCase()} questions`,
+                icon: Zap,
+              },
+            ].map((row) => {
+              const Icon = row.icon;
+              return (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => onNavigate({ name: 'test-options', topicId: row.id })}
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F7F7F5] transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-10 h-10 rounded-[12px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918] shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-bold text-[#1A1918]">{row.title}</p>
+                      <p className="text-[12.5px] text-[#6E6D6B] truncate">{row.subtitle}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#9E9D9A] shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
