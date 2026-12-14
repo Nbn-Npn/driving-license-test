@@ -32,7 +32,7 @@ export interface UiStrings {
   exitApp: string;
 }
 
-const STRINGS: Record<AppLanguage, UiStrings> = {
+const STRINGS: Partial<Record<AppLanguage, UiStrings>> = {
   en: {
     tabs: { overview: 'Overview', theory: 'Theory', practice: 'Practice', progress: 'My Progress' },
     hey: 'Hey',
@@ -137,8 +137,34 @@ const STRINGS: Record<AppLanguage, UiStrings> = {
     stayInApp: 'הישאר באפליקציה',
     exitApp: 'צא מהאפליקציה',
   },
+  ar: {
+    tabs: { overview: 'الرئيسية', theory: 'النظري', practice: 'التدريب', progress: 'تقدمي' },
+    hey: 'مرحباً',
+    streakTitle: 'سلسلتك اليومية',
+    questionsDaily: 'أسئلة يومياً',
+    editGoal: 'تعديل الهدف',
+    continueLearning: 'متابعة التعلم',
+    moreToExplore: 'المزيد للتدريب',
+    theoryHubTitle: 'الدروس النظرية',
+    trafficRules: 'قواعد المرور ودليل الدراسة',
+    exploreLessons: 'فتح الدروس',
+    roadSigns: 'إشارات المرور',
+    practiceTitle: 'التدريب والاختبارات',
+    mockExam: 'اختبار تجريبي رسمي',
+    progressTitle: 'تقدمي',
+    startTest: 'بدء الاختبار',
+    practiceThisTopic: 'تدرب على هذا الموضوع',
+    markLessonComplete: 'تحديد الدرس كمكتمل',
+    lessonCompleted: 'تمت دراسة الدرس ✓',
+    next: 'التالي',
+    finish: 'إنهاء',
+    quitTitle: 'هل تريد الخروج من التطبيق؟',
+    quitSubtitle: 'يتم حفظ تقدمك تلقائياً على هذا الجهاز.',
+    stayInApp: 'البقاء في التطبيق',
+    exitApp: 'خروج',
+  },
 };
 
 export function getUiStrings(lang: AppLanguage): UiStrings {
-  return STRINGS[lang] ?? STRINGS.en;
+  return STRINGS[lang] ?? STRINGS.en!;
 }

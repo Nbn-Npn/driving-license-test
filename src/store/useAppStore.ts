@@ -189,7 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => getActiveSubRegion(state.countryCode, state.subRegionId),
     [state.countryCode, state.subRegionId],
   );
-  const isRtl = country.supportsHebrew && state.language === 'he';
+  const isRtl = state.language === 'he' || state.language === 'ar' || state.language === 'ur';
 
   const initials = useMemo(() => {
     const parts = state.profile.name.trim().split(/\s+/).filter(Boolean);
@@ -205,6 +205,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (nextSub === 'il-he') nextLang = 'he';
     else if (nextSub === 'eu-de') nextLang = 'de';
     else if (nextSub === 'eu-fr') nextLang = 'fr';
+    else if (code === 'ae' || code === 'qa' || code === 'sa' || code === 'kw_bh') nextLang = 'en';
     setState((prev) => ({
       ...prev,
       countryCode: code,

@@ -650,6 +650,100 @@ export function buildExpandedQuestionBank(): Question[] {
         { q: 'EU standard urban speed limit in built-up areas:', a: '50 km/h', w: ['30 km/h', '60 km/h', '70 km/h'], exp: '50 km/h standard urban speed across EU member states.' },
       ],
     },
+    {
+      country: 'nz',
+      topicId: 'rules',
+      items: [
+        { q: 'New Zealand single-lane bridge: a circular sign with a larger white arrow pointing your way and a smaller red arrow means:', a: 'You have priority to cross first if the bridge is clear', w: ['You must give way to oncoming traffic', 'Only heavy trucks may cross', 'Stop for 5 seconds before crossing'], exp: 'On NZ single-lane bridges, the white arrow indicates priority over oncoming traffic facing the red arrow.' },
+        { q: 'New Zealand legal BAC limit for drivers under 20 years of age:', a: '0.00% (Zero alcohol)', w: ['0.02%', '0.05%', '0.08%'], exp: 'NZ enforces strict zero-alcohol tolerance for all drivers under 20.' },
+        { q: 'New Zealand NZTA Learner Theory Test passing threshold:', a: '32 / 35 (max 3 mistakes)', w: ['25 / 35', '28 / 35', '35 / 35'], exp: 'You must answer at least 32 out of 35 questions correctly within 30 minutes.' },
+        { q: 'New Zealand 2012 Give Way rule when turning left vs an oncoming vehicle turning right into the same street:', a: 'The right-turning vehicle must give way to the left-turning vehicle', w: ['The left-turning vehicle gives way', 'Whichever is larger goes first', 'Neither yields'], exp: 'Under NZ Give Way rules, all turning traffic gives way to traffic not turning, and right-turners yield to oncoming left-turners.' },
+      ],
+    },
+    {
+      country: 'sg',
+      topicId: 'rules',
+      items: [
+        { q: 'In Singapore, what do zigzag white lines approaching a pedestrian zebra crossing prohibit?', a: 'Overtaking, parking, and waiting within the zigzag zone', w: ['Driving above 20 km/h only', 'Sounding your horn only', 'Turning left after the crossing'], exp: 'Singapore Traffic Police rules strictly prohibit overtaking or stopping inside zigzag crossing zones.' },
+        { q: 'Singapore Driver Improvement Points System (DIPS) suspension threshold for a new/probationary driver:', a: '13 demerit points within 12 months (or 24 points for full licence)', w: ['6 points', '40 points', '50 points'], exp: 'Probationary drivers face licence revocation at 13 points; full-licence holders face suspension at 24 points within 24 months.' },
+        { q: 'Singapore BTT / FTT passing requirement:', a: '45 / 50 (90%) within 50 minutes', w: ['35 / 50 (70%)', '40 / 50 (80%)', '50 / 50 (100%)'], exp: 'Both Basic Theory Test (BTT) and Final Theory Test (FTT) require 45/50 (90%) to pass.' },
+        { q: 'When may you enter a yellow box junction in Singapore?', a: 'Only when your exit is clear (or turning right when waiting for oncoming traffic)', w: ['Whenever the light is green', 'During peak ERP hours only', 'Behind a public bus'], exp: 'Blocking a yellow box junction is an offence in Singapore.' },
+      ],
+    },
+    {
+      country: 'baltics',
+      topicId: 'rules',
+      items: [
+        { q: 'In Estonia, Latvia, and Lithuania, when must dipped headlights (or daytime running lights) be switched on?', a: 'At all times — 24/7 year-round', w: ['Only from November to March', 'Only after sunset', 'Only in heavy rain'], exp: 'All three Baltic States require year-round daytime running or dipped headlights.' },
+        { q: 'Estonia (Transpordiamet) theory exam critical safety rule:', a: '35/40 overall, with max 1 mistake allowed in Traffic Safety', w: ['30/40 with no category cap', '40/40 required', '25/40 required'], exp: 'Even if you score 35+, more than 1 error in the Traffic Safety section fails the Estonian exam.' },
+        { q: 'In the Baltic States, winter tyres are mandatory during winter months with minimum tread depth of:', a: '3.0 mm (recommended 4 mm+)', w: ['1.0 mm', '1.6 mm', '0.5 mm'], exp: 'Winter tyres require at least 3.0 mm tread depth in Estonia, Latvia, and Lithuania.' },
+      ],
+    },
+    {
+      country: 'ae',
+      topicId: 'rules',
+      items: [
+        { q: 'What is the legal Blood Alcohol Concentration (BAC) limit for driving in the UAE (Dubai RTA / Abu Dhabi)?', a: '0.00% (Strict zero tolerance)', w: ['0.02%', '0.05%', '0.08%'], exp: 'The UAE enforces absolute zero tolerance (0.00% BAC) with severe penalties.' },
+        { q: 'In the UAE, accumulating how many Black Points triggers automatic licence confiscation/suspension?', a: '24 Black Points', w: ['12 Black Points', '36 Black Points', '50 Black Points'], exp: '24 Black Points within a year leads to licence suspension/confiscation.' },
+        { q: 'In severe desert fog in the UAE, which action is safest and legally required?', a: 'Slow down, use dipped headlights and fog lights, and NEVER drive with hazard lights flashing', w: ['Drive with hazard lights flashing at 100 km/h', 'Use high-beam headlights', 'Stop in the fast lane'], exp: 'Driving with hazard lights on confuses drivers behind into thinking you are stationary.' },
+      ],
+    },
+    {
+      country: 'qa',
+      topicId: 'rules',
+      items: [
+        { q: 'Qatar MOI theory test passing requirement:', a: '32 / 40 (80%)', w: ['24 / 40 (60%)', '28 / 40 (70%)', '38 / 40 (95%)'], exp: 'Qatar Ministry of Interior requires 80% (32/40) to pass.' },
+        { q: 'On a multi-lane roundabout in Qatar, which lane should you use when turning left (3rd exit)?', a: 'Approach in the left/inner lane, signal left, and move smoothly to exit', w: ['Stay in the far-right lane without signalling', 'Stop inside the circle', 'Reverse if you miss the exit'], exp: 'Proper roundabout lane discipline is heavily tested in Qatar.' },
+      ],
+    },
+    {
+      country: 'sa',
+      topicId: 'rules',
+      items: [
+        { q: 'In Saudi Arabia (Dallah / MOI), what does the Saher automated camera system monitor?', a: 'Speed limits, red-light crossings, seatbelt use, and mobile phone violations', w: ['Parking meter expiry only', 'Tyre pressure only', 'Toll gate balances only'], exp: 'Saher enforces speed, red-light, seatbelt, and handheld phone laws nationwide.' },
+        { q: 'Saudi Arabia Dallah computerized theory test passing threshold:', a: '24 / 30 (80%)', w: ['18 / 30 (60%)', '21 / 30 (70%)', '29 / 30 (97%)'], exp: 'You must score at least 24 out of 30 (80%) in 30 minutes.' },
+      ],
+    },
+    {
+      country: 'kw_bh',
+      topicId: 'rules',
+      items: [
+        { q: 'In Kuwait & Bahrain, driving on the hard shoulder (emergency lane) during traffic congestion is:', a: 'Strictly illegal and carries heavy fines and impoundment', w: ['Permitted when traffic moves under 30 km/h', 'Allowed for all SUVs', 'Legal for overtaking on the right'], exp: 'The hard shoulder is reserved exclusively for emergency vehicles and breakdowns.' },
+        { q: 'Kuwait & Bahrain Traffic Department theory test passing score:', a: '80% (typically 24/30 or 32/40)', w: ['50%', '65%', '95%'], exp: 'Both Kuwait and Bahrain require an 80% passing score.' },
+      ],
+    },
+    {
+      country: 'nordic',
+      topicId: 'rules',
+      items: [
+        { q: 'In Norway and Denmark, what is the maximum legal Blood Alcohol Concentration (BAC) limit?', a: '0.02% (0.2‰) in Norway; 0.05% in Denmark', w: ['0.08% in both', '0.10% in both', '0.05% in Norway'], exp: 'Norway has one of Europe’s strictest limits at 0.02% (0.2‰).' },
+        { q: 'When driving in rural Norway or Denmark at dusk, why should you scan road edges carefully?', a: 'Large wildlife such as moose and deer frequently cross unlit forest roads', w: ['Because speed limits double at dusk', 'Because headlights are illegal outside towns', 'Because cyclists ride on motorways'], exp: 'Wildlife hazard anticipation is a core part of Nordic theory tests.' },
+      ],
+    },
+    {
+      country: 'lu',
+      topicId: 'rules',
+      items: [
+        { q: 'On Luxembourg motorways in traffic congestion, what must drivers form immediately?', a: 'A rescue lane (Rettungsgasse / couloir de secours) between the left lane and other lanes', w: ['A single queue on the hard shoulder', 'Reverse to the nearest exit', 'Stop diagonally across lanes'], exp: 'Luxembourg enforces mandatory rescue corridor formation on congested motorways.' },
+        { q: 'Luxembourg SNCA theory exam format:', a: '20 complex questions (maximum 10 penalty points allowed)', w: ['50 true/false questions', '100 questions in 2 hours', 'Oral exam only'], exp: 'SNCA Luxembourg tests 20 questions with weighted penalty points (max 10).' },
+      ],
+    },
+    {
+      country: 'cy',
+      topicId: 'rules',
+      items: [
+        { q: 'In Cyprus (RTD), which side of the road do vehicles drive on and how do roundabouts circulate?', a: 'Left-hand traffic (LHT); circulate clockwise and yield to traffic from the right', w: ['Right-hand traffic (RHT); yield to the left', 'Left-hand traffic; yield to the left', 'Alternates by city'], exp: 'Cyprus follows British-style left-hand traffic and clockwise roundabouts.' },
+        { q: 'Cyprus RTD theory examination structure:', a: 'Oral road sign check + 30 computerized questions (24/30 or 80% to pass)', w: ['10 questions only', 'Written essay only', 'No road sign check'], exp: 'Candidates must pass both the road sign identification and the 30-question test.' },
+      ],
+    },
+    {
+      country: 'pl_cz',
+      topicId: 'rules',
+      items: [
+        { q: 'What is the legal Blood Alcohol Concentration (BAC) limit for drivers in the Czech Republic (and Poland)?', a: '0.00‰ in Czech Republic (0.2‰ in Poland)', w: ['0.08% in both', '0.05% in Czech Republic', '0.10% in Poland'], exp: 'Czech Republic enforces strict 0.00‰ zero alcohol tolerance.' },
+        { q: 'In Poland (WORD) and Czechia, how does the weighted scoring exam work?', a: 'High-risk safety questions carry more points (e.g. 3 pts vs 1 pt); Poland requires 68/74 pts', w: ['All questions are 1 point', 'Only road signs are scored', 'No time limit per question'], exp: 'Polish WORD tests include 20-second yes/no safety clips and 50-second multi-choice questions weighted up to 74 points.' },
+      ],
+    },
   ];
 
   // Add varied recall frames for each country item to build deep exam muscle memory

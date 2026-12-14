@@ -1,6 +1,38 @@
-export type CountryCode = 'uk' | 'us' | 'au' | 'il' | 'eu';
+export type CountryCode =
+  | 'uk'
+  | 'us'
+  | 'au'
+  | 'il'
+  | 'eu'
+  | 'nz'
+  | 'sg'
+  | 'baltics'
+  | 'ae'
+  | 'qa'
+  | 'sa'
+  | 'kw_bh'
+  | 'nordic'
+  | 'lu'
+  | 'cy'
+  | 'pl_cz';
 
-export type AppLanguage = 'en' | 'de' | 'fr' | 'he';
+export type AppLanguage =
+  | 'en'
+  | 'de'
+  | 'fr'
+  | 'he'
+  | 'ar'
+  | 'hi'
+  | 'ur'
+  | 'ne'
+  | 'tl'
+  | 'ru'
+  | 'uk_lang'
+  | 'zh'
+  | 'es'
+  | 'pt'
+  | 'pl'
+  | 'cs';
 
 export type VehicleCategory = 'car' | 'motorcycle' | 'lgv' | 'pcv';
 
@@ -47,6 +79,7 @@ export interface CountryConfig {
   signStandard: 'vienna' | 'mutcd';
   hasHazardPerception: boolean;
   supportsHebrew: boolean;
+  officialExamLanguages: string[];
   handbookName: string;
   examName: string;
   examQuestions: number;

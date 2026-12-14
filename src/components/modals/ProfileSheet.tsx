@@ -1,5 +1,7 @@
 import { ChevronRight, Crown, HelpCircle, Mail, RotateCcw, ShieldCheck, User, Car } from 'lucide-react';
+import { isOfficialExamLanguage, STUDY_LANGUAGES } from '../../data/countries';
 import { useAppStore } from '../../store/useAppStore';
+import type { AppLanguage } from '../../types/app';
 import { BottomSheet } from '../ui/BottomSheet';
 
 const VEHICLE_LABELS = {
@@ -86,35 +88,32 @@ export function ProfileSheet({
             </div>
 
             <div className="px-4 py-3.5 flex items-center justify-between gap-2">
-              <span className="text-[14.5px] font-semibold text-[#1A1918]">
-                Language
-              </span>
-              <div className="flex gap-1 bg-[#F0EFEA] p-1 rounded-full">
-                {(
-                  [
-                    { id: 'en' as const, label: 'EN' },
-                    { id: 'de' as const, label: 'DE' },
-                    { id: 'fr' as const, label: 'FR' },
-                    ...(country.supportsHebrew ? [{ id: 'he' as const, label: 'עב' }] : []),
-                  ]
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      setLanguage(opt.id);
-                      showToast(`Language switched to ${opt.label}`, 'default');
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
-                      state.language === opt.id
-                        ? 'bg-white text-[#1A1918] shadow-xs'
-                        : 'text-[#6E6D6B]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div>
+                <span className="text-[14.5px] font-semibold text-[#1A1918] block">
+                  Study Language
+                </span>
+                <span className="text-[11px] text-[#6E6D6B]">
+                  {isOfficialExamLanguage(country, state.language)
+                    ? 'Official exam language'
+                    : `Study only • Mock: ${country.officialExamLanguages[0]}`}
+                </span>
               </div>
+              <select
+                value={state.language}
+                onChange={(e) => {
+                  const next = e.target.value as AppLanguage;
+                  setLanguage(next);
+                  const lbl = STUDY_LANGUAGES.find((l) => l.id === next)?.name ?? next;
+                  showToast(`Language switched to ${lbl}`, 'default');
+                }}
+                className="bg-[#F0EFEA] rounded-full px-3 py-1.5 text-[12.5px] font-bold text-[#1A1918] outline-none cursor-pointer"
+              >
+                {STUDY_LANGUAGES.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.nativeName} ({opt.name})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <button

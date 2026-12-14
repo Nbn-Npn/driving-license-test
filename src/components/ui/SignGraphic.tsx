@@ -317,7 +317,10 @@ export function ScenarioDiagram({
   const isLeft = country.drivingSide === 'left';
 
   return (
-    <div className="w-full h-40 rounded-2xl bg-[#EAECE8] border border-black/[0.05] overflow-hidden relative flex items-center justify-center">
+    <div
+      dir="ltr"
+      className="w-full h-40 rounded-2xl bg-[#EAECE8] border border-black/[0.05] overflow-hidden relative flex items-center justify-center"
+    >
       <svg viewBox="0 0 320 150" className="w-full h-full">
         {/* Background grass/verge */}
         <rect width="320" height="150" fill="#E6ECE7" />

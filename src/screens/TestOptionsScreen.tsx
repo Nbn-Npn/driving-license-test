@@ -1,5 +1,5 @@
-import { ArrowLeft, ChevronRight, HelpCircle, Volume2 } from 'lucide-react';
-import { TOPICS } from '../data/countries';
+import { ArrowLeft, ChevronRight, HelpCircle, Info, Volume2 } from 'lucide-react';
+import { isOfficialExamLanguage, TOPICS } from '../data/countries';
 import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute, QuizSession, TopicId } from '../types/app';
@@ -143,6 +143,17 @@ export function TestOptionsScreen({
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+
+        {topicId === 'mock' && !isOfficialExamLanguage(country, state.language) && (
+          <div className="mb-4 p-3.5 rounded-[18px] bg-[#E8F3EE] text-[#0F503C] flex items-start gap-2.5">
+            <Info className="w-4 h-4 shrink-0 mt-0.5" />
+            <p className="text-[12px] leading-snug">
+              <strong>Official Mock Test Notice:</strong> Your study language is not on the official{' '}
+              {country.authority} exam. Mock exams run in an officially supported language (
+              <strong>{country.officialExamLanguages.join(', ')}</strong>).
+            </p>
+          </div>
+        )}
 
         {/* YOUR ANSWERS STAT Card */}
         <div className="mb-4">
