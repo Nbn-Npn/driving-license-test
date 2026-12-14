@@ -98,7 +98,7 @@ export function TestOptionsScreen({
       flaggedIds: [],
       currentIndex: 0,
       startedAt: Date.now(),
-      durationSec: isMock ? Math.min(subRegion.examMinutes * 60, pool.length * 45) : pool.length * 60,
+      durationSec: isMock ? Math.min(subRegion.examMinutes * 60, pool.length * 45) : 0,
       instantFeedback: isMock ? false : state.settings.instantFeedback,
       passPercent: isMock ? subRegion.passPercent : 80,
       weightedScoring: isMock ? subRegion.weightedScoring : false,

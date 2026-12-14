@@ -194,10 +194,10 @@ export function QuizScreen({
 
           <div className="text-center">
             <p className="text-[16px] font-extrabold text-[#1A1918] tabular-nums leading-tight">
-              {formatTime(secondsLeft)}
+              {session.durationSec > 0 ? formatTime(secondsLeft) : ui.practiceTitle}
             </p>
             <p className="text-[11.5px] font-semibold text-[#6E6D6B] tabular-nums">
-              {session.questionIds.length} questions
+              {session.currentIndex + 1} / {session.questionIds.length} {ui.questionsLabel}
             </p>
           </div>
 

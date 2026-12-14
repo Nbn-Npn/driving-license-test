@@ -86,10 +86,24 @@ export function HazardPlayerScreen({
   const clip = HAZARD_CLIPS.find((c) => c.id === clipId) ?? HAZARD_CLIPS[0];
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<'ready' | 'playing' | 'debrief'>('ready');
   const [elapsed, setElapsed] = useState(0);
   const [flags, setFlags] = useState<number[]>([]);
   const [spamBlocked, setSpamBlocked] = useState(false);
+  const [useVideo, setUseVideo] = useState(Boolean(clip.videoUrl));
+
+  // Sync HTML5 video playback with phase
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || !useVideo) return;
+    if (phase === 'playing') {
+      vid.currentTime = 0;
+      void vid.play().catch(() => setUseVideo(false));
+    } else {
+      vid.pause();
+    }
+  }, [phase, useVideo]);
 
   // Animation loop
   useEffect(() => {
@@ -267,15 +281,28 @@ export function HazardPlayerScreen({
         <div className="w-10" />
       </div>
 
-      {/* Interactive Canvas Viewport */}
+      {/* Interactive Video / Canvas Viewport */}
       <div className="relative rounded-[22px] overflow-hidden gw-shadow-card bg-[#1A1918]">
-        <canvas
-          ref={canvasRef}
-          width={390}
-          height={240}
-          onClick={handleTapHazard}
-          className="w-full h-auto block cursor-crosshair"
-        />
+        {useVideo && clip.videoUrl ? (
+          <video
+            ref={videoRef}
+            src={clip.videoUrl}
+            playsInline
+            muted
+            preload="metadata"
+            onClick={handleTapHazard}
+            onError={() => setUseVideo(false)}
+            className="w-full h-[240px] object-cover block cursor-crosshair"
+          />
+        ) : (
+          <canvas
+            ref={canvasRef}
+            width={390}
+            height={240}
+            onClick={handleTapHazard}
+            className="w-full h-auto block cursor-crosshair"
+          />
+        )}
 
         {phase === 'ready' && (
           <div className="absolute inset-0 bg-[#1A1918]/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-center p-5 text-white">
@@ -291,8 +318,11 @@ export function HazardPlayerScreen({
               className="px-6 py-3 rounded-full bg-[#B8E94A] text-[#1A1918] text-[14.5px] font-extrabold inline-flex items-center gap-2 active:scale-95 transition-transform cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              Start Clip (15s)
+              Start Clip ({clip.durationSec}s)
             </button>
+            {clip.sourceCredit && (
+              <p className="mt-2 text-[10.5px] text-white/70">{clip.sourceCredit}</p>
+            )}
           </div>
         )}
 

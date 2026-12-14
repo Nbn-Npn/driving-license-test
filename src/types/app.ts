@@ -195,6 +195,8 @@ export interface HazardClip {
   hazardSummary: string;
   scoringStartSec: number;
   scoringEndSec: number;
+  videoUrl?: string;
+  sourceCredit?: string;
   entities: HazardEntity[];
 }
 
