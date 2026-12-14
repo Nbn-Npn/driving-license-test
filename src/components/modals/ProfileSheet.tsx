@@ -1,5 +1,6 @@
 import { ChevronRight, Crown, HelpCircle, Mail, RotateCcw, ShieldCheck, User, Car } from 'lucide-react';
 import { isOfficialExamLanguage, STUDY_LANGUAGES } from '../../data/countries';
+import { getUiStrings } from '../../data/i18n';
 import { REGIONAL_STATUTORY_PACKS } from '../../data/regionalTheoryPacks';
 import { useAppStore } from '../../store/useAppStore';
 import type { AppLanguage } from '../../types/app';
@@ -28,13 +29,16 @@ export function ProfileSheet({
     country,
     subRegion,
     initials,
+    isRtl,
     showToast,
     downloadAndSetLanguage,
     resetDemoProgress,
   } = useAppStore();
+  const ui = getUiStrings(state.language);
 
   return (
     <BottomSheet open={open} onClose={onClose} maxHeightClass="max-h-[90vh]">
+      <div dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="flex flex-col items-center text-center pt-1 pb-5">
         <div className="w-[74px] h-[74px] rounded-[22px] bg-[#D13D8A] text-white text-[26px] font-extrabold flex items-center justify-center shadow-sm">
           {initials}
@@ -47,7 +51,7 @@ export function ProfileSheet({
             state.profile.isPremium ? 'text-[#0F503C]' : 'text-[#6E6D6B]'
           }`}
         >
-          {state.profile.isPremium ? 'PREMIUM MEMBER' : 'FREE STARTER PLAN'}
+          {state.profile.isPremium ? ui.premiumMember : ui.freePlan}
         </span>
       </div>
 
@@ -55,7 +59,7 @@ export function ProfileSheet({
         {/* PERSONALIZE */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
-            PERSONALIZE
+            {ui.personalize}
           </p>
           <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             <button
@@ -70,7 +74,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#0F503C]">
                   <Crown className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Subscription</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.subscription}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[13px] font-semibold text-[#0F503C]">
@@ -87,7 +91,7 @@ export function ProfileSheet({
                 </div>
                 <div>
                   <span className="text-[14.5px] font-semibold text-[#1A1918] block">
-                    Selected Country
+                    {ui.selectedCountry}
                   </span>
                   <span className="text-[11.5px] text-[#6E6D6B]">{subRegion.name}</span>
                 </div>
@@ -98,7 +102,7 @@ export function ProfileSheet({
             <div className="px-4 py-3.5 flex items-center justify-between gap-2">
               <div>
                 <span className="text-[14.5px] font-semibold text-[#1A1918] block">
-                  Study Language
+                  {ui.studyLanguage}
                 </span>
                 <span className="text-[11px] text-[#6E6D6B]">
                   {isOfficialExamLanguage(country, state.language)
@@ -137,7 +141,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
                   <Car className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Vehicle Type</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.vehicleType}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="text-[13px] text-[#6E6D6B]">
@@ -152,7 +156,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
                   <User className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Email</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.email}</span>
               </div>
               <span className="text-[13px] text-[#6E6D6B]">{state.profile.email}</span>
             </div>
@@ -162,7 +166,7 @@ export function ProfileSheet({
         {/* NEED HELP? */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
-            NEED HELP?
+            {ui.needHelp}
           </p>
           <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             <button
@@ -174,7 +178,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
                   <HelpCircle className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Tips & Exam Guide</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.tipsGuide}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
             </button>
@@ -188,7 +192,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
                   <Mail className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Contact Us</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.contactUs}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
             </button>
@@ -198,7 +202,7 @@ export function ProfileSheet({
         {/* LEGAL & RESET */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
-            LEGAL & DATA
+            {ui.legalData}
           </p>
           <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             <button
@@ -210,7 +214,7 @@ export function ProfileSheet({
                 <div className="w-8 h-8 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <span className="text-[14.5px] font-semibold text-[#1A1918]">Privacy & Pass Guarantee</span>
+                <span className="text-[14.5px] font-semibold text-[#1A1918]">{ui.privacyGuarantee}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-[#9E9D9A]" />
             </button>
@@ -231,10 +235,10 @@ export function ProfileSheet({
                 </div>
                 <div>
                   <span className="text-[14.5px] font-semibold text-[#DC2626] block">
-                    Reset Country & Progress
+                    {ui.resetCountryProgress}
                   </span>
                   <span className="text-[11.5px] text-[#6E6D6B]">
-                    Re-open initial country setup
+                    {ui.resetSub}
                   </span>
                 </div>
               </div>
@@ -247,6 +251,7 @@ export function ProfileSheet({
             {REGIONAL_STATUTORY_PACKS[country.code]?.attributionNote ?? ''}
           </p>
         </div>
+      </div>
       </div>
     </BottomSheet>
   );

@@ -48,10 +48,10 @@ export function PracticeScreen({
             <BookStack3D className="w-15 h-15 mb-2" />
             <div>
               <h2 className="text-[17px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'שאלות תאוריה' : 'Theory'}
+                {ui.theoryMode}
               </h2>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                Questions {seenCount}/{questions.length}
+                {ui.questionsLabel} {seenCount}/{questions.length}
               </p>
               <div className="mt-2.5 h-2 rounded-full bg-[#ECEBE9] overflow-hidden">
                 <div
@@ -81,10 +81,10 @@ export function PracticeScreen({
             <VideoClapper3D className="w-15 h-15 mb-2" />
             <div>
               <h2 className="text-[17px] font-extrabold text-[#1A1918]">
-                {isRtl ? 'זיהוי סכנות' : 'Hazard Clips'}
+                {ui.hazardClips}
               </h2>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                Clips {completedClips}/{HAZARD_CLIPS.length}
+                {completedClips}/{HAZARD_CLIPS.length}
               </p>
               <div className="mt-2.5 h-2 rounded-full bg-[#ECEBE9] overflow-hidden">
                 <div
@@ -107,14 +107,14 @@ export function PracticeScreen({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="text-[17px] font-extrabold text-[#1A1918]">
-                  {isRtl ? 'מבחן דמה רשמי' : 'Mock Exam'}
+                  {ui.mockExam}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[10.5px] font-extrabold">
-                  {country.flag} {subRegion.passPercent}% pass
+                  {country.flag} {subRegion.passPercent}%
                 </span>
               </div>
               <p className="text-[12.5px] text-[#6E6D6B] mt-0.5">
-                Timed {country.examName} simulation ({subRegion.examMinutes} min)
+                {country.examName} ({subRegion.examMinutes} min)
               </p>
             </div>
           </div>
@@ -124,32 +124,32 @@ export function PracticeScreen({
         {/* More to explore */}
         <div>
           <h3 className="text-[16px] font-extrabold text-[#1A1918] px-1 mb-2">
-            {isRtl ? 'מצבי תרגול נוספים' : 'More to explore'}
+            {ui.moreToExplore}
           </h3>
           <div className="bg-white rounded-[22px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             {[
               {
                 id: 'random' as const,
-                title: 'Random Questions',
-                subtitle: 'Smart mix prioritized by unseen items',
+                title: ui.randomQuestions,
+                subtitle: `${country.authority} • 10 ${ui.questionsLabel}`,
                 icon: Shuffle,
               },
               {
                 id: 'mistakes' as const,
-                title: 'Mistakes',
-                subtitle: `${mistakeCount} missed ${mistakeCount === 1 ? 'question' : 'questions'} ready for drill`,
+                title: ui.mistakes,
+                subtitle: `${mistakeCount} ${ui.questionsLabel}`,
                 icon: RotateCcw,
               },
               {
                 id: 'bookmarks' as const,
-                title: 'Bookmarks',
-                subtitle: `${state.bookmarks.length} saved tricky questions`,
+                title: ui.bookmarks,
+                subtitle: `${state.bookmarks.length} ${ui.saved}`,
                 icon: Bookmark,
               },
               {
                 id: 'marathon' as const,
-                title: 'Marathon',
-                subtitle: `Full ${questions.length}-question endurance run`,
+                title: ui.marathon,
+                subtitle: `${questions.length} ${ui.questionsLabel}`,
                 icon: Zap,
               },
             ].map((row) => {

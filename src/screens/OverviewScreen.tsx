@@ -76,11 +76,11 @@ export function OverviewScreen({
               <div className="flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-[#0F503C] fill-[#B8E94A]" />
                 <h2 className="text-[17px] font-bold text-[#1A1918]">
-                  {isRtl ? 'הרצף היומי שלך' : 'Start Your Streak'}
+                  {ui.streakTitle}
                 </h2>
               </div>
               <p className="text-[13px] text-[#6E6D6B] mt-0.5 tabular-nums">
-                {todayCount}/{state.dailyGoal} {isRtl ? 'שאלות היום' : 'questions daily'}
+                {todayCount}/{state.dailyGoal} {ui.questionsDaily}
               </p>
             </div>
 
@@ -89,7 +89,7 @@ export function OverviewScreen({
               onClick={onOpenGoal}
               className="px-3 py-1.5 rounded-full bg-[#ECEBE9] text-[12px] font-bold text-[#1A1918] flex items-center gap-0.5 active:scale-95 transition-transform cursor-pointer"
             >
-              {isRtl ? 'ערוך יעד' : 'Edit Goal'}
+              {ui.editGoal}
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -133,10 +133,10 @@ export function OverviewScreen({
               </div>
               <div className="min-w-0">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F503C]">
-                  {isRtl ? 'המשך למידה' : 'Continue Learning'}
+                  {ui.continueLearning}
                 </span>
                 <h3 className="text-[17px] font-extrabold text-[#1A1918] truncate">
-                  {isRtl ? 'חוקי התנועה והדרך' : 'Rules of The Road'}
+                  {ui.topics.rules.title}
                 </h3>
                 <p className="text-[12.5px] text-[#6E6D6B] truncate">
                   {country.handbookName} • {country.authority}
@@ -186,35 +186,35 @@ export function OverviewScreen({
         {/* More to explore */}
         <div>
           <h2 className="text-[16px] font-extrabold text-[#1A1918] px-1 mb-2">
-            {isRtl ? 'תרגול מהיר' : 'More to explore'}
+            {ui.moreToExplore}
           </h2>
           <div className="bg-white rounded-[22px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             {[
               {
                 id: 'random' as const,
-                title: isRtl ? 'מבחן מהיר' : 'Quiz',
-                subtitle: isRtl ? '10 שאלות מעורבות' : `10 mixed ${country.authority} questions`,
+                title: ui.quiz,
+                subtitle: `10 • ${country.authority} (${ui.questionsLabel})`,
                 icon: HelpCircle,
               },
               {
                 id: 'mistakes' as const,
-                title: isRtl ? 'בנק טעויות' : 'Mistakes',
+                title: ui.mistakes,
                 subtitle:
                   mistakeCount > 0
-                    ? `${mistakeCount} ${mistakeCount === 1 ? 'question' : 'questions'} to review`
-                    : 'Zero pending mistakes — great job!',
+                    ? `${mistakeCount} ${ui.questionsLabel}`
+                    : ui.zeroMistakes,
                 icon: RotateCcw,
               },
               {
                 id: 'bookmarks' as const,
-                title: isRtl ? 'מועדפים' : 'Bookmarks',
-                subtitle: `${state.bookmarks.length} saved questions`,
+                title: ui.bookmarks,
+                subtitle: `${state.bookmarks.length} ${ui.saved}`,
                 icon: Bookmark,
               },
               {
                 id: 'marathon' as const,
-                title: isRtl ? 'מרתון מלא' : 'Marathon',
-                subtitle: `All ${questions.length} ${country.code.toUpperCase()} questions`,
+                title: ui.marathon,
+                subtitle: `${questions.length} ${ui.questionsLabel}`,
                 icon: Zap,
               },
             ].map((row) => {

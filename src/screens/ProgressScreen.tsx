@@ -57,9 +57,9 @@ export function ProgressScreen({
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'theory', label: 'Theory' },
-            { value: 'practice', label: 'Practice' },
-            { value: 'exam', label: 'Exam' },
+            { value: 'theory', label: ui.segTheory },
+            { value: 'practice', label: ui.segPractice },
+            { value: 'exam', label: ui.segExam },
           ]}
         />
 
@@ -68,17 +68,17 @@ export function ProgressScreen({
           <div>
             <div className="flex items-center gap-1.5 text-[#B8E94A] text-[11.5px] font-extrabold uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4" />
-              {country.flag} {country.authority} Readiness
+              {country.flag} {country.authority} {ui.readiness}
             </div>
             <p className="mt-1 text-[24px] font-extrabold tabular-nums leading-none">
-              {avgScore}% Ready
+              {avgScore}% {ui.ready}
             </p>
             <p className="text-[12px] text-white/80 mt-1">
-              Target pass mark: {subRegion.passPercent}% ({subRegion.name})
+              {ui.passMark}: {subRegion.passPercent}% ({subRegion.name})
             </p>
           </div>
           <div className="px-3.5 py-2 rounded-2xl bg-white/12 text-right">
-            <p className="text-[11px] text-white/75">Mock Runs</p>
+            <p className="text-[11px] text-white/75">{ui.mockRuns}</p>
             <p className="text-[18px] font-extrabold tabular-nums">{testsTaken}</p>
           </div>
         </div>
@@ -88,20 +88,20 @@ export function ProgressScreen({
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[17px] font-extrabold text-[#1A1918]">
               {tab === 'exam'
-                ? 'Mock Exam Progress'
+                ? ui.mockExam
                 : tab === 'practice'
-                  ? 'Practice Progress'
-                  : 'Theory Progress'}
+                  ? ui.segPractice
+                  : ui.segTheory}
             </h2>
             <select
               value={selectedTopic}
               onChange={(e) => setSelectedTopic(e.target.value)}
               className="bg-[#ECEBE9] rounded-full px-3 py-1.5 text-[12px] font-bold text-[#1A1918] outline-none cursor-pointer"
             >
-              <option value="all">All Categories</option>
+              <option value="all">{ui.allCategories}</option>
               {TOPICS.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.title}
+                  {ui.topics[t.id].title}
                 </option>
               ))}
             </select>
@@ -109,10 +109,10 @@ export function ProgressScreen({
 
           <div className="flex items-center gap-5 text-[13px] font-bold tabular-nums">
             <span className="text-[#6E6D6B]">
-              Tests taken: <strong className="text-[#1A1918]">{testsTaken}</strong>
+              {ui.testsTaken}: <strong className="text-[#1A1918]">{testsTaken}</strong>
             </span>
             <span className="text-[#6E6D6B]">
-              Passed: <strong className="text-[#0F503C]">{passRate}%</strong>
+              {ui.passed}: <strong className="text-[#0F503C]">{passRate}%</strong>
             </span>
           </div>
 
@@ -154,9 +154,9 @@ export function ProgressScreen({
         {/* Hazard Progress Card */}
         <section className="bg-white rounded-[22px] p-4 gw-shadow-card space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[17px] font-extrabold text-[#1A1918]">Hazard Progress</h2>
+            <h2 className="text-[17px] font-extrabold text-[#1A1918]">{ui.hazardProgress}</h2>
             <span className="px-3 py-1 rounded-full bg-[#ECEBE9] text-[12px] font-bold text-[#1A1918]">
-              For All Clips
+              {ui.allCategories}
             </span>
           </div>
 

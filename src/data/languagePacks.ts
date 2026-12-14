@@ -348,8 +348,105 @@ export function applyLanguagePack(text: string, lang: AppLanguage, includePrefix
   if (lang === 'en') return text;
   const pack = LANGUAGE_PACKS[lang];
   if (!pack) return text;
+
+  const commonPhrases: Partial<Record<AppLanguage, [string, string][]>> = {
+    de: [
+      ['come to a complete stop', 'vollständig anhalten'],
+      ['slow down', 'langsamer fahren'],
+      ['reduce speed', 'Geschwindigkeit verringern'],
+      ['never overtake', 'niemals überholen'],
+      ['check mirrors', 'Spiegel prüfen'],
+      ['at night', 'nachts'],
+      ['in heavy rain', 'bei starkem Regen'],
+      ['in dense fog', 'bei dichtem Nebel'],
+      ['school zone', 'Schulzone'],
+      ['traffic lights', 'Ampel'],
+      ['prohibited', 'verboten'],
+      ['mandatory', 'vorgeschrieben'],
+      ['pedestrians', 'Fußgänger'],
+      ['driver', 'Fahrer'],
+      ['vehicle', 'Fahrzeug'],
+      ['road', 'Straße'],
+    ],
+    fr: [
+      ['come to a complete stop', 'marquer un arrêt complet'],
+      ['slow down', 'ralentir'],
+      ['reduce speed', 'réduire la vitesse'],
+      ['never overtake', 'ne jamais dépasser'],
+      ['check mirrors', 'vérifier les rétroviseurs'],
+      ['at night', 'la nuit'],
+      ['in heavy rain', 'sous forte pluie'],
+      ['in dense fog', 'par brouillard dense'],
+      ['school zone', 'zone scolaire'],
+      ['traffic lights', 'feux de circulation'],
+      ['prohibited', 'interdit'],
+      ['mandatory', 'obligatoire'],
+      ['pedestrians', 'piétons'],
+      ['driver', 'conducteur'],
+      ['vehicle', 'véhicule'],
+      ['road', 'route'],
+    ],
+    es: [
+      ['come to a complete stop', 'detenerse por completo'],
+      ['slow down', 'reducir la velocidad'],
+      ['never overtake', 'nunca adelantar'],
+      ['check mirrors', 'revisar espejos'],
+      ['at night', 'de noche'],
+      ['school zone', 'zona escolar'],
+      ['traffic lights', 'semáforos'],
+      ['prohibited', 'prohibido'],
+      ['mandatory', 'obligatorio'],
+      ['pedestrians', 'peatones'],
+      ['driver', 'conductor'],
+      ['vehicle', 'vehículo'],
+    ],
+    ar: [
+      ['come to a complete stop', 'التوقف التام'],
+      ['slow down', 'تخفيف السرعة'],
+      ['never overtake', 'عدم التجاوز أبداً'],
+      ['check mirrors', 'فحص المرايا'],
+      ['at night', 'ليلاً'],
+      ['school zone', 'منطقة مدارس'],
+      ['traffic lights', 'إشارات المرور'],
+      ['prohibited', 'ممنوع'],
+      ['mandatory', 'إلزامي'],
+      ['pedestrians', 'المشاة'],
+      ['driver', 'السائق'],
+      ['vehicle', 'المركبة'],
+    ],
+    hi: [
+      ['come to a complete stop', 'पूरी तरह रुकें'],
+      ['slow down', 'गति धीमी करें'],
+      ['never overtake', 'कभी ओवरटेक न करें'],
+      ['check mirrors', 'शीशे जांचें'],
+      ['at night', 'रात में'],
+      ['school zone', 'स्कूल क्षेत्र'],
+      ['traffic lights', 'ट्रैफिक लाइट'],
+      ['prohibited', 'वर्जित'],
+      ['mandatory', 'अनिवार्य'],
+      ['pedestrians', 'पैदल यात्री'],
+      ['driver', 'चालक'],
+      ['vehicle', 'वाहन'],
+    ],
+    ne: [
+      ['come to a complete stop', 'पूर्ण रूपमा रोक्नुहोस्'],
+      ['slow down', 'गति कम गर्नुहोस्'],
+      ['never overtake', 'कहिल्यै ओभरटेक नगर्नुहोस्'],
+      ['check mirrors', 'ऐना हेर्नुहोस्'],
+      ['at night', 'राति'],
+      ['school zone', 'विद्यालय क्षेत्र'],
+      ['traffic lights', 'ट्राफिक बत्ती'],
+      ['prohibited', 'निषेधित'],
+      ['mandatory', 'अनिवार्य'],
+      ['pedestrians', 'पैदल यात्री'],
+      ['driver', 'चालक'],
+      ['vehicle', 'सवारी'],
+    ],
+  };
+
   let result = text;
-  for (const [enTerm, localTerm] of pack.glossary) {
+  const combined = [...(commonPhrases[lang] ?? []), ...pack.glossary];
+  for (const [enTerm, localTerm] of combined) {
     const escaped = enTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
     result = result.replace(regex, localTerm);

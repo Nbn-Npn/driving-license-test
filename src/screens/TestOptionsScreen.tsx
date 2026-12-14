@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight, HelpCircle, Info, Volume2 } from 'lucide-react';
 import { isOfficialExamLanguage, TOPICS } from '../data/countries';
+import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute, QuizSession, TopicId } from '../types/app';
@@ -16,23 +17,22 @@ export function TestOptionsScreen({
   onNavigate: (route: ActiveRoute) => void;
 }) {
   const { state, country, subRegion, isRtl, updateSettings, showToast } = useAppStore();
+  const ui = getUiStrings(state.language);
   const allForCountry = getQuestionsForCountry(country);
 
   const topicMeta = TOPICS.find((t) => t.id === topicId);
 
   const titleMap: Record<string, string> = {
-    random: 'Random Questions',
-    mistakes: 'Mistakes Review',
-    bookmarks: 'Saved Bookmarks',
-    marathon: 'Full Marathon',
-    mock: `${country.authority} Mock Exam`,
+    random: ui.randomQuestions,
+    mistakes: ui.mistakes,
+    bookmarks: ui.bookmarks,
+    marathon: ui.marathon,
+    mock: `${country.authority} ${ui.mockExam}`,
   };
 
   const title = topicMeta
-    ? isRtl
-      ? topicMeta.titleHe
-      : topicMeta.title
-    : titleMap[topicId] ?? 'Practice Test';
+    ? ui.topics[topicMeta.id].title
+    : titleMap[topicId] ?? ui.practiceTitle;
 
   const basePool = allForCountry.filter((q) => {
     if (topicMeta) return q.topicId === topicMeta.id;
@@ -123,7 +123,7 @@ export function TestOptionsScreen({
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <span className="text-[14px] font-bold text-[#6E6D6B]">Practice / Test Options</span>
+          <span className="text-[14px] font-bold text-[#6E6D6B]">{ui.testOptionsTitle}</span>
           <ProgressRing percent={masteryPct} />
         </div>
 
@@ -163,26 +163,26 @@ export function TestOptionsScreen({
         {/* YOUR ANSWERS STAT Card */}
         <div className="mb-4">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
-            YOUR ANSWERS STAT
+            {ui.yourAnswersStat}
           </p>
           <div className="bg-white rounded-[20px] p-4 gw-shadow-card grid grid-cols-3 gap-2 text-center">
             <div>
               <div className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#6E6D6B]">
                 <HelpCircle className="w-3.5 h-3.5" />
-                Questions
+                {ui.questionsLabel}
               </div>
               <p className="mt-1 text-[22px] font-extrabold text-[#1A1918] tabular-nums">
                 {basePool.length}
               </p>
             </div>
             <div>
-              <span className="text-[12px] font-bold text-[#0F503C]">Correct</span>
+              <span className="text-[12px] font-bold text-[#0F503C]">{ui.correct}</span>
               <p className="mt-1 text-[22px] font-extrabold text-[#0F503C] tabular-nums">
                 {correctCount}
               </p>
             </div>
             <div>
-              <span className="text-[12px] font-bold text-[#DC2626]">Incorrect</span>
+              <span className="text-[12px] font-bold text-[#DC2626]">{ui.incorrect}</span>
               <p className="mt-1 text-[22px] font-extrabold text-[#DC2626] tabular-nums">
                 {incorrectCount}
               </p>
@@ -193,48 +193,43 @@ export function TestOptionsScreen({
         {/* ADDITIONAL SETTINGS Card */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6D6B] px-2 mb-1.5">
-            ADDITIONAL SETTINGS
+            {ui.additionalSettings}
           </p>
           <div className="bg-white rounded-[20px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
             <div className="px-4 py-3.5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-[14.5px] font-semibold text-[#1A1918]">
-                  Show only mistaken questions
+                  {ui.showOnlyMistaken}
                 </p>
-                <p className="text-[11.5px] text-[#6E6D6B]">Focus drill on past errors</p>
               </div>
               <IOSSwitch
                 checked={state.settings.showOnlyMistaken}
                 onChange={(v) => updateSettings({ showOnlyMistaken: v })}
-                label="Show only mistaken questions"
+                label={ui.showOnlyMistaken}
               />
             </div>
 
             <div className="px-4 py-3.5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[14.5px] font-semibold text-[#1A1918]">Shuffle questions</p>
-                <p className="text-[11.5px] text-[#6E6D6B]">Randomize question sequence</p>
+                <p className="text-[14.5px] font-semibold text-[#1A1918]">{ui.shuffleQuestions}</p>
               </div>
               <IOSSwitch
                 checked={state.settings.shuffleQuestions}
                 onChange={(v) => updateSettings({ shuffleQuestions: v })}
-                label="Shuffle questions"
+                label={ui.shuffleQuestions}
               />
             </div>
 
             <div className="px-4 py-3.5 flex items-center justify-between gap-3">
               <div>
                 <p className="text-[14.5px] font-semibold text-[#1A1918]">
-                  Instant answer feedback
-                </p>
-                <p className="text-[11.5px] text-[#6E6D6B]">
-                  {topicId === 'mock' ? 'Disabled in official Mock Exam mode' : 'Reveal rule immediately'}
+                  {ui.instantFeedback}
                 </p>
               </div>
               <IOSSwitch
                 checked={topicId === 'mock' ? false : state.settings.instantFeedback}
                 onChange={(v) => updateSettings({ instantFeedback: v })}
-                label="Instant answer feedback"
+                label={ui.instantFeedback}
               />
             </div>
 
@@ -243,15 +238,14 @@ export function TestOptionsScreen({
                 <Volume2 className="w-4 h-4 text-[#0F503C]" />
                 <div>
                   <p className="text-[14.5px] font-semibold text-[#1A1918]">
-                    Accessibility Voice Read-Aloud
+                    {ui.voiceReadAloud}
                   </p>
-                  <p className="text-[11.5px] text-[#6E6D6B]">Audio support for permit exams</p>
                 </div>
               </div>
               <IOSSwitch
                 checked={state.settings.voiceReadAloud}
                 onChange={(v) => updateSettings({ voiceReadAloud: v })}
-                label="Voice Read-Aloud"
+                label={ui.voiceReadAloud}
               />
             </div>
           </div>
@@ -264,7 +258,7 @@ export function TestOptionsScreen({
         onClick={startTest}
         className="mt-6 w-full py-4 rounded-full bg-[#1A1918] text-white text-[15.5px] font-bold active:scale-[0.98] transition-transform cursor-pointer"
       >
-        Start Test
+        {ui.startTest}
       </button>
     </div>
   );

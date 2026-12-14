@@ -34,21 +34,21 @@ export function TheoryScreen({
         <div className="bg-white rounded-[20px] p-3.5 gw-shadow-card grid grid-cols-4 gap-2 text-center">
           <div>
             <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{TOPICS.length}</p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">Modules</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.modulesLabel}</p>
           </div>
           <div>
             <p className="text-[17px] font-extrabold text-[#0F503C] tabular-nums">
               {state.completedLessons.length}/{TOPICS.length}
             </p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">Studied</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.studiedLabel}</p>
           </div>
           <div>
             <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{questions.length}</p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">Questions</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.questionsLabel}</p>
           </div>
           <div>
             <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{seenTotal}</p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">Seen</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.seenLabel}</p>
           </div>
         </div>
 

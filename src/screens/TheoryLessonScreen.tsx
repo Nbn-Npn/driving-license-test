@@ -68,7 +68,7 @@ export function TheoryLessonScreen({
               {country.flag} {lesson.title}
             </span>
             <p className="text-[12px] font-bold text-[#6E6D6B] tabular-nums">
-              Card {cardIndex + 1} of {totalCards}
+              {ui.cardOf} {cardIndex + 1} / {totalCards}
             </p>
           </div>
 

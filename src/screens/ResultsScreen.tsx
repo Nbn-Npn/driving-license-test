@@ -1,5 +1,6 @@
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useState } from 'react';
+import { getUiStrings } from '../data/i18n';
 import { formatQuestion, QUESTIONS } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { QuizResult } from '../types/app';
@@ -17,11 +18,12 @@ export function ResultsScreen({
   onRestart: () => void;
   onNextTest: () => void;
 }) {
-  const { state, country } = useAppStore();
+  const { state, country, isRtl } = useAppStore();
+  const ui = getUiStrings(state.language);
   const [showReview, setShowReview] = useState(false);
 
   return (
-    <div className="min-h-full flex flex-col justify-between px-4 pb-7">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-full flex flex-col justify-between px-4 pb-7">
       <div>
         {/* Top Bar */}
         <div className="pt-2 pb-4 flex items-center justify-between">
@@ -32,13 +34,13 @@ export function ResultsScreen({
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-[18px] font-extrabold text-[#1A1918]">Results</h1>
+          <h1 className="text-[18px] font-extrabold text-[#1A1918]">{ui.resultsTitle}</h1>
           <button
             type="button"
             onClick={onRestart}
             className="px-3 py-1.5 rounded-full bg-[#ECEBE9] text-[13px] font-bold text-[#1A1918] active:scale-95 transition-transform cursor-pointer"
           >
-            Restart
+            {ui.restart}
           </button>
         </div>
 
@@ -46,7 +48,7 @@ export function ResultsScreen({
         <div className="flex flex-col items-center text-center pt-4 pb-6">
           <CheckMascot3D passed={result.passed} className="w-32 h-32" />
           <h2 className="mt-3 text-[28px] font-extrabold tracking-tight text-[#1A1918]">
-            {result.passed ? 'Test Passed!' : 'Keep Practicing'}
+            {result.passed ? ui.testPassed : ui.keepPracticing}
           </h2>
           <p className="mt-1 text-[14px] text-[#6E6D6B] max-w-[290px]">
             {result.passed
@@ -89,7 +91,7 @@ export function ResultsScreen({
           <div className="mt-3 flex items-center justify-between text-[11.5px] font-bold text-[#9E9D9A] tabular-nums">
             <span>0</span>
             <span className="text-[#0F503C] uppercase tracking-wider">
-              PASS MARK: {result.passPercent}%
+              {ui.passMark}: {result.passPercent}%
             </span>
             <span>100</span>
           </div>
@@ -103,14 +105,14 @@ export function ResultsScreen({
           onClick={() => setShowReview(true)}
           className="py-4 rounded-full bg-[#ECEBE9] text-[#1A1918] text-[14.5px] font-bold active:scale-[0.98] transition-transform cursor-pointer"
         >
-          Review Answers
+          {ui.reviewAnswers}
         </button>
         <button
           type="button"
           onClick={onNextTest}
           className="py-4 rounded-full bg-[#1A1918] text-white text-[14.5px] font-bold active:scale-[0.98] transition-transform cursor-pointer"
         >
-          Next Test
+          {ui.nextTest}
         </button>
       </div>
 

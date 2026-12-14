@@ -8,6 +8,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getUiStrings } from '../data/i18n';
 import { formatQuestion, QUESTIONS } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { QuizResult, QuizSession } from '../types/app';
@@ -38,6 +39,7 @@ export function QuizScreen({
   const [showExplainSheet, setShowExplainSheet] = useState(false);
   const [dualText, setDualText] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
+  const ui = getUiStrings(state.language);
 
   const currentQuestionRaw = useMemo(
     () => QUESTIONS.find((q) => q.id === session.questionIds[session.currentIndex]) ?? QUESTIONS[0],
@@ -431,7 +433,7 @@ export function QuizScreen({
           }}
           className="flex-1 h-12 rounded-full bg-[#1A1918] text-white text-[15px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform cursor-pointer"
         >
-          {isLast ? 'Finish' : 'Next'}
+          {isLast ? ui.finish : ui.next}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -440,7 +442,7 @@ export function QuizScreen({
       <BottomSheet
         open={showExplainSheet}
         onClose={() => setShowExplainSheet(false)}
-        title="Theory Book Explanation"
+        title={ui.explanationTitle}
         subtitle={question.lawReference ?? `${country.authority} • ${country.handbookName}`}
       >
         <div className="space-y-3">
@@ -454,7 +456,7 @@ export function QuizScreen({
             onClick={() => setShowExplainSheet(false)}
             className="w-full py-3.5 rounded-full bg-[#1A1918] text-white text-[15px] font-bold cursor-pointer"
           >
-            Got it
+            {ui.gotIt}
           </button>
         </div>
       </BottomSheet>
@@ -463,8 +465,8 @@ export function QuizScreen({
       <BottomSheet
         open={showLeaveSheet}
         onClose={() => setShowLeaveSheet(false)}
-        title="Leave Training?"
-        subtitle="Your current test timer and unanswered questions will be discarded."
+        title={ui.leaveTitle}
+        subtitle={ui.quitSubtitle}
       >
         <div className="space-y-2.5 pt-1">
           <button
@@ -472,7 +474,7 @@ export function QuizScreen({
             onClick={() => setShowLeaveSheet(false)}
             className="w-full py-3.5 rounded-full bg-[#1A1918] text-white text-[15px] font-bold cursor-pointer"
           >
-            Continue Training
+            {ui.leaveContinue}
           </button>
           <button
             type="button"
@@ -482,7 +484,7 @@ export function QuizScreen({
             }}
             className="w-full py-3.5 rounded-full bg-[#ECEBE9] text-[#1A1918] text-[15px] font-bold cursor-pointer"
           >
-            Score & Finish Now
+            {ui.leaveFinish}
           </button>
           <button
             type="button"
@@ -492,7 +494,7 @@ export function QuizScreen({
             }}
             className="w-full py-3.5 rounded-full bg-[#FDECEC] text-[#DC2626] text-[15px] font-bold cursor-pointer"
           >
-            Leave Without Saving
+            {ui.leaveDiscard}
           </button>
         </div>
       </BottomSheet>
