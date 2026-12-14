@@ -49,6 +49,7 @@ export type AppTab = 'overview' | 'theory' | 'practice' | 'progress';
 export type ActiveRoute =
   | { name: 'tab'; tab: AppTab }
   | { name: 'theory-topics' }
+  | { name: 'practice-topics' }
   | { name: 'theory-lesson'; topicId: TopicId }
   | { name: 'road-signs' }
   | { name: 'test-options'; topicId: TopicId | 'random' | 'mistakes' | 'bookmarks' | 'marathon' | 'mock' }

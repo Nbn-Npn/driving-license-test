@@ -93,6 +93,7 @@ function GreenWayShell() {
         case 'road-signs':
           goTab('theory');
           return;
+        case 'practice-topics':
         case 'test-options':
         case 'results':
         case 'hazard-list':
@@ -233,7 +234,11 @@ function GreenWayShell() {
                 )}
 
                 {route.name === 'theory-topics' && (
-                  <TheoryTopicsScreen onBack={() => goTab('theory')} onNavigate={setRoute} />
+                  <TheoryTopicsScreen onBack={() => goTab('theory')} onNavigate={setRoute} mode="theory" />
+                )}
+
+                {route.name === 'practice-topics' && (
+                  <TheoryTopicsScreen onBack={() => goTab('practice')} onNavigate={setRoute} mode="practice" />
                 )}
 
                 {route.name === 'theory-lesson' && (

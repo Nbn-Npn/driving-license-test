@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  RotateCw,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -31,9 +32,9 @@ export function TheoryLessonScreen({
   const statutory = REGIONAL_STATUTORY_PACKS[country.code];
   const isCompleted = state.completedLessons.includes(topicId);
 
-  // Combine statutory card (if available) + lesson cards into a card-by-card deck
   const totalCards = lesson.cards.length + (statutory ? 1 : 0);
   const [cardIndex, setCardIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   const [savedCards, setSavedCards] = useState<number[]>([]);
 
   const isStatutoryCard = Boolean(statutory) && cardIndex === 0;
@@ -43,11 +44,16 @@ export function TheoryLessonScreen({
   const isLast = cardIndex >= totalCards - 1;
   const isCardSaved = savedCards.includes(cardIndex);
 
+  const goToCard = (nextIdx: number) => {
+    setFlipped(false);
+    setCardIndex(nextIdx);
+  };
+
   const toggleSaveCard = () => {
     setSavedCards((prev) =>
       prev.includes(cardIndex) ? prev.filter((i) => i !== cardIndex) : [...prev, cardIndex],
     );
-    showToast(isCardSaved ? 'Removed from saved cards' : ui.saved, 'default');
+    showToast(isCardSaved ? 'Removed from saved flashcards' : ui.saved, 'default');
   };
 
   return (
@@ -77,7 +83,7 @@ export function TheoryLessonScreen({
             onClick={() => onNavigate({ name: 'test-options', topicId })}
             className="px-3 py-1.5 rounded-full bg-[#ECEBE9] text-[12px] font-bold text-[#1A1918] active:scale-95 transition-transform cursor-pointer"
           >
-            Test
+            {ui.practiceThisTopic.split(' ')[0]}
           </button>
         </div>
 
@@ -87,7 +93,7 @@ export function TheoryLessonScreen({
             <button
               key={i}
               type="button"
-              onClick={() => setCardIndex(i)}
+              onClick={() => goToCard(i)}
               className={`h-1.5 flex-1 rounded-full transition-colors cursor-pointer ${
                 i <= cardIndex ? 'bg-[#0F503C]' : 'bg-[#D6D5D2]'
               }`}
@@ -95,79 +101,116 @@ export function TheoryLessonScreen({
           ))}
         </div>
 
-        {/* Active Study Card */}
+        {/* Interactive Flip Flashcard */}
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={cardIndex}
-            initial={{ opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.9, 0.3, 1] }}
-            className="bg-white rounded-[26px] p-5 gw-shadow-card space-y-4 min-h-[340px] flex flex-col justify-between"
+          <motion.button
+            key={`${cardIndex}-${flipped ? 'back' : 'front'}`}
+            type="button"
+            onClick={() => setFlipped((f) => !f)}
+            initial={{ opacity: 0, rotateY: flipped ? -14 : 14, scale: 0.98 }}
+            animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: [0.2, 0.9, 0.3, 1] }}
+            className={`w-full text-left rounded-[26px] p-5 gw-shadow-card min-h-[360px] flex flex-col justify-between cursor-pointer active:scale-[0.99] transition-colors ${
+              flipped ? 'bg-[#0F503C] text-white' : 'bg-white text-[#1A1918]'
+            }`}
           >
-            {isStatutoryCard && statutory ? (
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[11px] font-extrabold uppercase tracking-wider">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  {country.flag} {country.name} Rules
+            {!flipped ? (
+              /* FLASHCARD FRONT */
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[11px] font-extrabold uppercase tracking-wider">
+                    {isStatutoryCard ? (
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    Flashcard
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#6E6D6B]">
+                    <RotateCw className="w-3.5 h-3.5" /> Tap to flip
+                  </span>
                 </div>
-                <h2 className="text-[21px] font-extrabold text-[#1A1918] leading-snug">
-                  {lesson.title}
+
+                <h2 className="text-[22px] font-extrabold leading-snug">
+                  {isStatutoryCard ? `${country.flag} ${country.name} Rules` : activeLessonCard?.heading}
                 </h2>
-                <p className="text-[13.5px] text-[#6E6D6B] leading-relaxed">{lesson.summary}</p>
-                <div className="space-y-2 pt-1">
-                  <div className="p-3 rounded-[14px] bg-[#F7F7F5] text-[13px] text-[#1A1918]">
-                    <strong>Speeds:</strong> {statutory.speedSummary}
-                  </div>
-                  <div className="p-3 rounded-[14px] bg-[#F7F7F5] text-[13px] text-[#1A1918]">
-                    <strong>Alcohol (BAC):</strong> {statutory.bacLimit}
-                  </div>
-                  <div className="p-3 rounded-[14px] bg-[#F7F7F5] text-[13px] text-[#1A1918]">
-                    <strong>Points / Caps:</strong> {statutory.demeritSystem}
-                  </div>
-                </div>
-                {statutory.recentReform && (
-                  <div className="px-3.5 py-2.5 rounded-[14px] bg-[#E8F3EE] text-[#0F503C] text-[12.5px] font-bold leading-snug">
-                    2025–2027 Update: {statutory.recentReform}
-                  </div>
-                )}
-              </div>
-            ) : (
-              activeLessonCard && (
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[11px] font-extrabold uppercase tracking-wider">
-                    <Sparkles className="w-3.5 h-3.5" /> Study Card
-                  </div>
 
-                  <h2 className="text-[21px] font-extrabold text-[#1A1918] leading-snug">
-                    {activeLessonCard.heading}
-                  </h2>
-
-                  {activeLessonCard.signId && (
-                    <div className="flex justify-center py-3 rounded-[18px] bg-[#F7F7F5]">
+                {isStatutoryCard && statutory ? (
+                  <p className="text-[14.5px] text-[#6E6D6B] leading-relaxed">
+                    {lesson.summary}
+                  </p>
+                ) : (
+                  activeLessonCard?.signId && (
+                    <div className="flex justify-center py-4 rounded-[18px] bg-[#F7F7F5]">
                       <SignGraphic
                         signId={activeLessonCard.signId}
                         standard={country.signStandard}
                         speedUnit={country.speedUnit}
                         drivingSide={country.drivingSide}
-                        className="w-24 h-24"
+                        className="w-28 h-28"
                       />
                     </div>
-                  )}
+                  )
+                )}
 
-                  <p className="text-[15px] text-[#1A1918] leading-relaxed">
-                    {activeLessonCard.body}
+                {!isStatutoryCard && !activeLessonCard?.signId && (
+                  <p className="text-[14.5px] text-[#6E6D6B] leading-relaxed">
+                    Recall the official {country.authority} rule for this topic, then tap this card to reveal the full rule & key exam takeaway.
                   </p>
-
-                  {activeLessonCard.keyFact && (
-                    <div className="px-3.5 py-2.5 rounded-[14px] bg-[#E8F3EE] text-[#0F503C] text-[13px] font-extrabold">
-                      {activeLessonCard.keyFact}
-                    </div>
-                  )}
+                )}
+              </div>
+            ) : (
+              /* FLASHCARD BACK */
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#B8E94A] text-[11px] font-extrabold uppercase tracking-wider">
+                    Official Rule
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-white/75">
+                    <RotateCw className="w-3.5 h-3.5" /> Tap to flip back
+                  </span>
                 </div>
-              )
+
+                {isStatutoryCard && statutory ? (
+                  <div className="space-y-2.5 text-[13.5px] leading-relaxed">
+                    <div className="p-3 rounded-[14px] bg-white/10">
+                      <strong className="text-[#B8E94A]">Speeds:</strong> {statutory.speedSummary}
+                    </div>
+                    <div className="p-3 rounded-[14px] bg-white/10">
+                      <strong className="text-[#B8E94A]">Alcohol (BAC):</strong> {statutory.bacLimit}
+                    </div>
+                    <div className="p-3 rounded-[14px] bg-white/10">
+                      <strong className="text-[#B8E94A]">Points / Caps:</strong> {statutory.demeritSystem}
+                    </div>
+                    {statutory.recentReform && (
+                      <div className="p-3 rounded-[14px] bg-[#B8E94A] text-[#1A1918] text-[12.5px] font-bold">
+                        2025–2027 Update: {statutory.recentReform}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  activeLessonCard && (
+                    <div className="space-y-3.5">
+                      <p className="text-[15.5px] leading-relaxed text-white/95">
+                        {activeLessonCard.body}
+                      </p>
+                      {activeLessonCard.keyFact && (
+                        <div className="px-3.5 py-2.5 rounded-[14px] bg-[#B8E94A] text-[#1A1918] text-[13px] font-extrabold">
+                          {activeLessonCard.keyFact}
+                        </div>
+                      )}
+                    </div>
+                  )
+                )}
+              </div>
             )}
-          </motion.div>
+
+            <div className="pt-3 flex items-center justify-between text-[11.5px] font-bold opacity-65">
+              <span>{country.handbookName}</span>
+              <span>{flipped ? 'Back' : 'Front'}</span>
+            </div>
+          </motion.button>
         </AnimatePresence>
       </div>
 
@@ -176,7 +219,7 @@ export function TheoryLessonScreen({
         <button
           type="button"
           disabled={cardIndex === 0}
-          onClick={() => setCardIndex((i) => Math.max(0, i - 1))}
+          onClick={() => goToCard(Math.max(0, cardIndex - 1))}
           className="h-12 px-4 rounded-full bg-[#ECEBE9] text-[#1A1918] text-[14px] font-bold flex items-center gap-1 disabled:opacity-40 active:scale-95 transition-transform cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -202,7 +245,7 @@ export function TheoryLessonScreen({
               showToast(ui.lessonCompleted, 'success');
               onBack();
             } else {
-              setCardIndex((i) => i + 1);
+              goToCard(cardIndex + 1);
             }
           }}
           className="flex-1 h-12 rounded-full bg-[#1A1918] text-white text-[14.5px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-transform cursor-pointer"

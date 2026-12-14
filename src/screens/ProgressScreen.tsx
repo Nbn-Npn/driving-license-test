@@ -1,10 +1,12 @@
-import { ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { TOPICS } from '../data/countries';
 import { HAZARD_CLIPS } from '../data/hazardClips';
 import { getUiStrings } from '../data/i18n';
 import { useAppStore } from '../store/useAppStore';
+import { BottomSheet } from '../components/ui/BottomSheet';
 import { SegmentedControl, SplineChart, TopHeader } from '../components/ui/Controls';
+import { TopicIllustration } from '../components/ui/Icons3D';
 
 const MONTHS = ['Nov 2026', 'Dec 2026', 'Jan 2027'];
 
@@ -17,6 +19,7 @@ export function ProgressScreen({
   const ui = getUiStrings(state.language);
   const [tab, setTab] = useState<'theory' | 'practice' | 'exam'>('practice');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
+  const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const [monthIdx, setMonthIdx] = useState(1);
 
   const filteredHistory = state.testHistory.filter((item) => {
@@ -45,8 +48,13 @@ export function ProgressScreen({
         )
       : 64;
 
+  const selectedTopicLabel =
+    selectedTopic === 'all'
+      ? ui.allCategories
+      : ui.topics[selectedTopic as keyof typeof ui.topics]?.title ?? ui.allCategories;
+
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
+    <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-32">
       <TopHeader
         title={ui.progressTitle}
         onOpenProfile={onOpenProfile}
@@ -93,18 +101,14 @@ export function ProgressScreen({
                   ? ui.segPractice
                   : ui.segTheory}
             </h2>
-            <select
-              value={selectedTopic}
-              onChange={(e) => setSelectedTopic(e.target.value)}
-              className="bg-[#ECEBE9] rounded-full px-3 py-1.5 text-[12px] font-bold text-[#1A1918] outline-none cursor-pointer"
+            <button
+              type="button"
+              onClick={() => setCategorySheetOpen(true)}
+              className="bg-[#ECEBE9] rounded-full px-3 py-1.5 text-[12px] font-bold text-[#1A1918] flex items-center gap-1 active:scale-95 transition-transform cursor-pointer max-w-[175px]"
             >
-              <option value="all">{ui.allCategories}</option>
-              {TOPICS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {ui.topics[t.id].title}
-                </option>
-              ))}
-            </select>
+              <span className="truncate">{selectedTopicLabel}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#6E6D6B] shrink-0" />
+            </button>
           </div>
 
           <div className="flex items-center gap-5 text-[13px] font-bold tabular-nums">
@@ -162,13 +166,10 @@ export function ProgressScreen({
 
           <div className="flex items-center gap-5 text-[13px] font-bold tabular-nums">
             <span className="text-[#6E6D6B]">
-              Clips done:{' '}
-              <strong className="text-[#1A1918]">
-                {hazardEntries.length}/{HAZARD_CLIPS.length}
-              </strong>
+              {hazardEntries.length}/{HAZARD_CLIPS.length}
             </span>
             <span className="text-[#6E6D6B]">
-              Avg score: <strong className="text-[#0F503C]">{hazardAvg}%</strong>
+              <strong className="text-[#0F503C]">{hazardAvg}%</strong>
             </span>
           </div>
 
@@ -178,6 +179,69 @@ export function ProgressScreen({
           />
         </section>
       </div>
+
+      {/* GreenWay-Styled Category Picker BottomSheet */}
+      <BottomSheet
+        open={categorySheetOpen}
+        onClose={() => setCategorySheetOpen(false)}
+        title={ui.allCategories}
+      >
+        <div className="bg-white rounded-[22px] gw-shadow-card divide-y divide-[#EFEFED] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedTopic('all');
+              setCategorySheetOpen(false);
+            }}
+            className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F7F7F5]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-[10px] bg-[#ECEBE9] flex items-center justify-center text-[#1A1918]">
+                <Layers className="w-4 h-4" />
+              </div>
+              <span className="text-[15px] font-bold text-[#1A1918]">{ui.allCategories}</span>
+            </div>
+            <div
+              className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                selectedTopic === 'all' ? 'bg-[#0F503C] text-white' : 'bg-[#ECEBE9] text-transparent'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5" strokeWidth={3} />
+            </div>
+          </button>
+
+          {TOPICS.map((t) => {
+            const active = selectedTopic === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setSelectedTopic(t.id);
+                  setCategorySheetOpen(false);
+                }}
+                className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#F7F7F5]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
+                    <TopicIllustration kind={t.illustration} className="w-7 h-7" />
+                  </div>
+                  <span className="text-[14.5px] font-bold text-[#1A1918] truncate">
+                    {ui.topics[t.id].title}
+                  </span>
+                </div>
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                    active ? 'bg-[#0F503C] text-white' : 'bg-[#ECEBE9] text-transparent'
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </BottomSheet>
     </div>
   );
 }

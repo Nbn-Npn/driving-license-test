@@ -107,7 +107,7 @@ export function TheoryScreen({
                         </span>
                       ) : (
                         <span className="text-[11.5px] font-bold text-[#6E6D6B] tabular-nums">
-                          Study Cards • {list.length} Qs
+                          Flashcards • {list.length} Qs
                         </span>
                       )}
                     </div>
@@ -126,9 +126,11 @@ export function TheoryScreen({
 export function TheoryTopicsScreen({
   onBack,
   onNavigate,
+  mode = 'theory',
 }: {
   onBack: () => void;
   onNavigate: (route: ActiveRoute) => void;
+  mode?: 'theory' | 'practice';
 }) {
   const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
@@ -146,18 +148,27 @@ export function TheoryTopicsScreen({
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-[18px] font-extrabold text-[#1A1918]">{ui.theoryHubTitle}</h1>
+        <h1 className="text-[18px] font-extrabold text-[#1A1918]">
+          {mode === 'practice' ? ui.practiceTitle : ui.theoryHubTitle}
+        </h1>
         <ProgressRing percent={pct} />
       </div>
 
       <div className="space-y-3">
         {TOPICS.map((topic) => {
           const localizedTopic = ui.topics[topic.id];
+          const topicCount = questions.filter((q) => q.topicId === topic.id).length;
           return (
             <button
               key={topic.id}
               type="button"
-              onClick={() => onNavigate({ name: 'theory-lesson', topicId: topic.id })}
+              onClick={() =>
+                onNavigate(
+                  mode === 'practice'
+                    ? { name: 'test-options', topicId: topic.id }
+                    : { name: 'theory-lesson', topicId: topic.id },
+                )
+              }
               className="w-full bg-white rounded-[20px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
@@ -167,7 +178,9 @@ export function TheoryTopicsScreen({
                     {localizedTopic.title}
                   </h3>
                   <p className="text-[12px] text-[#6E6D6B] line-clamp-1">
-                    {localizedTopic.subtitle}
+                    {mode === 'practice'
+                      ? `${topicCount} ${ui.questionsLabel}`
+                      : localizedTopic.subtitle}
                   </p>
                 </div>
               </div>

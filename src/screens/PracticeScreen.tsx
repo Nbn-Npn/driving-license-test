@@ -38,17 +38,17 @@ export function PracticeScreen({
       />
 
       <div className="space-y-4">
-        {/* 2-Column Mode Cards: Theory & Hazard Clips */}
+        {/* 2-Column Mode Cards: Practice Questions & Hazard Clips */}
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => onNavigate({ name: 'theory-topics' })}
+            onClick={() => onNavigate({ name: 'practice-topics' })}
             className="bg-white rounded-[22px] p-4 gw-shadow-card text-left flex flex-col justify-between active:scale-[0.98] transition-transform cursor-pointer"
           >
             <BookStack3D className="w-15 h-15 mb-2" />
             <div>
               <h2 className="text-[17px] font-extrabold text-[#1A1918]">
-                {ui.theoryMode}
+                {ui.practiceTitle}
               </h2>
               <p className="text-[12px] text-[#6E6D6B] mt-0.5 tabular-nums">
                 {ui.questionsLabel} {seenCount}/{questions.length}
