@@ -180,7 +180,7 @@ function GreenWayShell() {
       <main
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full max-w-[430px] min-h-screen sm:min-h-[600px] sm:h-[min(844px,calc(100vh-88px))] bg-[#F7F7F5] sm:rounded-[40px] sm:border-[6px] sm:border-[#1A1918] sm:shadow-2xl overflow-hidden flex flex-col"
+        className="relative w-full max-w-[430px] h-[100dvh] sm:min-h-[600px] sm:h-[min(844px,calc(100vh-88px))] bg-[#F7F7F5] sm:rounded-[40px] sm:border-[6px] sm:border-[#1A1918] sm:shadow-2xl overflow-hidden flex flex-col"
       >
         <ToastHost />
 
