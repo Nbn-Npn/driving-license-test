@@ -17,6 +17,9 @@ export function SignGraphic({
   const speedText = speedUnit === 'mph' ? '30' : '50';
 
   switch (signId) {
+    // ===========================
+    // PRIORITY & REGULATORY TOP-LEVEL CASES
+    // ===========================
     case 'stop':
       return (
         <svg viewBox="0 0 80 80" className={className}>
@@ -44,6 +47,35 @@ export function SignGraphic({
         </svg>
       );
 
+    case 'priority-road':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <polygon points="40,6 74,40 40,74 6,40" fill="#FFFFFF" stroke="#1A1918" strokeWidth="2.5" />
+          <polygon points="40,17 63,40 40,63 17,40" fill="#F5B433" stroke="#1A1918" strokeWidth="1.5" />
+        </svg>
+      );
+
+    case 'end-priority-road':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <polygon points="40,6 74,40 40,74 6,40" fill="#FFFFFF" stroke="#1A1918" strokeWidth="2.5" />
+          <polygon points="40,17 63,40 40,63 17,40" fill="#F5B433" stroke="#1A1918" strokeWidth="1.5" />
+          <line x1="20" y1="60" x2="60" y2="20" stroke="#1A1918" strokeWidth="5.5" />
+          <line x1="26" y1="64" x2="64" y2="26" stroke="#1A1918" strokeWidth="2.5" />
+        </svg>
+      );
+
+    case 'priority-oncoming':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          {/* Downward red arrow (you yield) */}
+          <path d="M30 24V54M30 54L24 47M30 54L36 47" stroke="#DC2626" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Upward black arrow (oncoming priority) */}
+          <path d="M50 56V26M50 26L44 33M50 26L56 33" stroke="#1A1918" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
     case 'speed-limit':
       if (isMutcd) {
         return (
@@ -67,6 +99,17 @@ export function SignGraphic({
           <text x="40" y="48" textAnchor="middle" fill="#1A1918" fontSize="25" fontWeight="800">
             {speedText}
           </text>
+        </svg>
+      );
+
+    case 'end-speed-limit':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#6E6D6B" strokeWidth="5" />
+          <text x="40" y="48" textAnchor="middle" fill="#9E9D9A" fontSize="23" fontWeight="800">
+            {speedText}
+          </text>
+          <line x1="18" y1="62" x2="62" y2="18" stroke="#1A1918" strokeWidth="5.5" strokeLinecap="round" />
         </svg>
       );
 
@@ -101,43 +144,105 @@ export function SignGraphic({
         </svg>
       );
 
-    case 'keep-left-right':
+    case 'end-no-overtaking':
       return (
         <svg viewBox="0 0 80 80" className={className}>
-          <circle cx="40" cy="40" r="34" fill="#1D4ED8" />
-          <path
-            d={drivingSide === 'left' ? 'M50 24L29 49M29 49V35M29 49H43' : 'M30 24L51 49M51 49V35M51 49H37'}
-            stroke="#FFFFFF"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#6E6D6B" strokeWidth="5" />
+          <rect x="22" y="35" width="14" height="14" rx="3" fill="#9E9D9A" />
+          <rect x="44" y="35" width="14" height="14" rx="3" fill="#9E9D9A" />
+          <line x1="18" y1="62" x2="62" y2="18" stroke="#1A1918" strokeWidth="5.5" strokeLinecap="round" />
         </svg>
       );
 
-    case 'one-way':
+    case 'no-left-turn':
       return (
         <svg viewBox="0 0 80 80" className={className}>
-          <rect x="14" y="10" width="52" height="60" rx="8" fill={isMutcd ? '#1A1918' : '#1D4ED8'} />
-          <path d="M40 56V22M40 22L28 34M40 22L52 34" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <path d="M46 54V36C46 31 42 29 36 29H26M26 29L33 23M26 29L33 35" fill="none" stroke="#1A1918" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="18" y1="62" x2="62" y2="18" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
         </svg>
       );
 
-    case 'motorway-end':
+    case 'no-right-turn':
       return (
         <svg viewBox="0 0 80 80" className={className}>
-          <rect x="10" y="14" width="60" height="52" rx="8" fill="#0F503C" />
-          <path d="M24 54L33 26M56 54L47 26" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
-          <rect x="22" y="38" width="36" height="4.5" fill="#FFFFFF" />
-          <line x1="16" y1="60" x2="64" y2="20" stroke="#DC2626" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <path d="M34 54V36C34 31 38 29 44 29H54M54 29L47 23M54 29L47 35" fill="none" stroke="#1A1918" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="18" y1="18" x2="62" y2="62" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
         </svg>
       );
 
-    case 'priority-road':
+    case 'no-u-turn':
       return (
         <svg viewBox="0 0 80 80" className={className}>
-          <polygon points="40,6 74,40 40,74 6,40" fill="#FFFFFF" stroke="#1A1918" strokeWidth="2.5" />
-          <polygon points="40,17 63,40 40,63 17,40" fill="#F5B433" stroke="#1A1918" strokeWidth="1.5" />
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <path d="M49 52V35C49 27 44 24 40 24C36 24 31 27 31 35V49M31 49L25 42M31 49L37 42" fill="none" stroke="#1A1918" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+          <line x1="18" y1="62" x2="62" y2="18" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'no-motor-vehicles':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <rect x="24" y="25" width="32" height="12" rx="4" fill="#1A1918" />
+          <circle cx="30" cy="39" r="3.5" fill="#1A1918" />
+          <circle cx="50" cy="39" r="3.5" fill="#1A1918" />
+          <circle cx="33" cy="54" r="4.5" fill="none" stroke="#1A1918" strokeWidth="2.5" />
+          <circle cx="49" cy="54" r="4.5" fill="none" stroke="#1A1918" strokeWidth="2.5" />
+          <line x1="33" y1="54" x2="46" y2="47" stroke="#1A1918" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'no-heavy-trucks':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <rect x="21" y="30" width="24" height="16" rx="2" fill="#1A1918" />
+          <path d="M46 35H55L58 41V46H46V35Z" fill="#1A1918" />
+          <circle cx="28" cy="49" r="3.5" fill="#1A1918" />
+          <circle cx="52" cy="49" r="3.5" fill="#1A1918" />
+        </svg>
+      );
+
+    case 'no-cyclists':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <g stroke="#1A1918" strokeWidth="2.8" fill="none">
+            <circle cx="29" cy="46" r="6" />
+            <circle cx="51" cy="46" r="6" />
+            <path d="M29 46L38 35H47L51 46M38 35L41 46" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+
+    case 'no-pedestrians':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <circle cx="40" cy="25" r="4" fill="#1A1918" />
+          <path d="M40 30L35 43L31 56M40 30L46 42L50 56M33 36L47 36" stroke="#1A1918" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="18" y1="18" x2="62" y2="62" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'no-honking':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7" />
+          <path d="M26 42H36L49 32V52L36 42H26Z" fill="#1A1918" />
+          <circle cx="24" cy="42" r="4" fill="#1A1918" />
+          <line x1="18" y1="62" x2="62" y2="18" stroke="#DC2626" strokeWidth="5.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'no-stopping':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" stroke="#DC2626" strokeWidth="7.5" />
+          <line x1="18" y1="18" x2="62" y2="62" stroke="#DC2626" strokeWidth="6.5" strokeLinecap="round" />
+          <line x1="62" y1="18" x2="18" y2="62" stroke="#DC2626" strokeWidth="6.5" strokeLinecap="round" />
         </svg>
       );
 
@@ -161,13 +266,51 @@ export function SignGraphic({
         </svg>
       );
 
-    case 'minimum-speed':
+    case 'weight-limit':
       return (
         <svg viewBox="0 0 80 80" className={className}>
-          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
-          <text x="40" y="49" textAnchor="middle" fill="#FFFFFF" fontSize="26" fontWeight="800">
-            {speedText}
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7.5" />
+          <text x="40" y="47" textAnchor="middle" fill="#1A1918" fontSize="19" fontWeight="800">
+            5.5t
           </text>
+        </svg>
+      );
+
+    case 'height-limit':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7.5" />
+          <polygon points="34,12 46,12 40,21" fill="#1A1918" />
+          <polygon points="34,68 46,68 40,59" fill="#1A1918" />
+          <text x="40" y="46" textAnchor="middle" fill="#1A1918" fontSize="16" fontWeight="800">
+            3.8m
+          </text>
+        </svg>
+      );
+
+    case 'width-limit':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#FFFFFF" stroke="#DC2626" strokeWidth="7.5" />
+          <polygon points="11,34 11,46 20,40" fill="#1A1918" />
+          <polygon points="69,34 69,46 60,40" fill="#1A1918" />
+          <text x="40" y="46" textAnchor="middle" fill="#1A1918" fontSize="15" fontWeight="800">
+            2.1m
+          </text>
+        </svg>
+      );
+
+    case 'keep-left-right':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="34" fill="#1D4ED8" />
+          <path
+            d={drivingSide === 'left' ? 'M50 24L29 49M29 49V35M29 49H43' : 'M30 24L51 49M51 49V35M51 49H37'}
+            stroke="#FFFFFF"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
 
@@ -186,8 +329,137 @@ export function SignGraphic({
         </svg>
       );
 
+    case 'turn-right-mandatory':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <path d="M23 40H56M56 40L44 28M56 40L44 52" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'straight-ahead-only':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <path d="M40 57V23M40 23L28 35M40 23L52 35" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'minimum-speed':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <text x="40" y="49" textAnchor="middle" fill="#FFFFFF" fontSize="26" fontWeight="800">
+            {speedText}
+          </text>
+        </svg>
+      );
+
+    case 'cycle-path':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <g stroke="#FFFFFF" strokeWidth="2.8" fill="none">
+            <circle cx="28" cy="46" r="6" />
+            <circle cx="52" cy="46" r="6" />
+            <path d="M28 46L38 35H47L52 46M38 35L41 46" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </svg>
+      );
+
+    case 'pedestrian-path':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <circle cx="40" cy="40" r="33" fill="#1D4ED8" />
+          <circle cx="40" cy="25" r="4" fill="#FFFFFF" />
+          <path d="M40 30L35 43L31 56M40 30L46 42L50 56M33 36L47 36" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    // ===========================
+    // INFORMATIONAL SIGNS
+    // ===========================
+    case 'one-way':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="14" y="10" width="52" height="60" rx="8" fill={isMutcd ? '#1A1918' : '#1D4ED8'} />
+          <path d="M40 56V22M40 22L28 34M40 22L52 34" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
+    case 'motorway-start':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="10" y="14" width="60" height="52" rx="8" fill="#0F503C" />
+          <path d="M24 54L33 26M56 54L47 26" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+          <rect x="22" y="38" width="36" height="4.5" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'motorway-end':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="10" y="14" width="60" height="52" rx="8" fill="#0F503C" />
+          <path d="M24 54L33 26M56 54L47 26" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
+          <rect x="22" y="38" width="36" height="4.5" fill="#FFFFFF" />
+          <line x1="16" y1="60" x2="64" y2="20" stroke="#DC2626" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'expressway':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="10" y="14" width="60" height="52" rx="8" fill="#1D4ED8" />
+          <rect x="24" y="32" width="32" height="14" rx="4" fill="#FFFFFF" />
+          <circle cx="31" cy="48" r="3.5" fill="#FFFFFF" />
+          <circle cx="49" cy="48" r="3.5" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'living-street':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="10" y="14" width="60" height="52" rx="8" fill="#1D4ED8" stroke="#FFFFFF" strokeWidth="2" />
+          <path d="M18 32L28 24L38 32V42H18V32Z" fill="#FFFFFF" />
+          <circle cx="52" cy="30" r="3" fill="#FFFFFF" />
+          <path d="M52 34V48M48 40H56" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="22" y="48" width="18" height="8" rx="2" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'hospital-ahead':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="12" y="12" width="56" height="56" rx="8" fill="#1D4ED8" />
+          <text x="40" y="54" textAnchor="middle" fill="#FFFFFF" fontSize="38" fontWeight="900">
+            H
+          </text>
+        </svg>
+      );
+
+    case 'parking-zone':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="12" y="12" width="56" height="56" rx="8" fill="#1D4ED8" />
+          <text x="40" y="54" textAnchor="middle" fill="#FFFFFF" fontSize="38" fontWeight="900">
+            P
+          </text>
+        </svg>
+      );
+
+    case 'dead-end':
+      return (
+        <svg viewBox="0 0 80 80" className={className}>
+          <rect x="12" y="12" width="56" height="56" rx="8" fill="#1D4ED8" />
+          <rect x="36" y="30" width="8" height="28" fill="#FFFFFF" />
+          <rect x="26" y="23" width="28" height="8" fill="#DC2626" />
+        </svg>
+      );
+
+    // ===========================
+    // WARNING SIGNS (Vienna Red Triangle / MUTCD Yellow Diamond)
+    // ===========================
     default: {
-      // Warning signs: Yellow Diamond (MUTCD) vs Red-bordered White Triangle (Vienna)
       const renderSymbol = () => {
         switch (signId) {
           case 'pedestrian-crossing':
@@ -223,6 +495,12 @@ export function SignGraphic({
               </g>
             );
           case 'rail-crossing':
+            return (
+              <g stroke="#1A1918" strokeWidth="3.2" strokeLinecap="round">
+                <path d="M31 28L49 52M49 28L31 52" />
+              </g>
+            );
+          case 'rail-crossing-barrier':
             return (
               <path d="M34 26V54M46 26V54M30 33H50M30 41H50M30 49H50" stroke="#1A1918" strokeWidth="3" strokeLinecap="round" />
             );
@@ -262,6 +540,75 @@ export function SignGraphic({
                 <text x="38" y="34" textAnchor="middle" fill="#1A1918" fontSize="9.5" fontWeight="800">
                   10%
                 </text>
+              </g>
+            );
+          case 'steep-hill-up':
+            return (
+              <g>
+                <polygon points="24,52 56,52 24,36" fill="#1A1918" />
+                <text x="44" y="34" textAnchor="middle" fill="#1A1918" fontSize="9.5" fontWeight="800">
+                  10%
+                </text>
+              </g>
+            );
+          case 'sharp-bend-left':
+            return (
+              <path d="M46 53V38C46 33 42 30 35 30H29M29 30L34 25M29 30L34 35" fill="none" stroke="#1A1918" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            );
+          case 'sharp-bend-right':
+            return (
+              <path d="M34 53V38C34 33 38 30 45 30H51M51 30L46 25M51 30L46 35" fill="none" stroke="#1A1918" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            );
+          case 'double-bend':
+            return (
+              <path d="M36 53C36 46 46 44 46 38C46 32 36 30 36 25" fill="none" stroke="#1A1918" strokeWidth="4" strokeLinecap="round" />
+            );
+          case 'road-narrows':
+            return (
+              <g stroke="#1A1918" strokeWidth="3.5" fill="none" strokeLinecap="round">
+                <path d="M30 53L36 40V27M50 53L44 40V27" />
+              </g>
+            );
+          case 'uneven-road':
+            return (
+              <path d="M24 49C28 49 30 41 34 41C38 41 38 49 40 49C42 49 42 41 46 41C50 41 52 49 56 49" fill="none" stroke="#1A1918" strokeWidth="3.8" strokeLinecap="round" />
+            );
+          case 'falling-rocks':
+            return (
+              <g fill="#1A1918">
+                <polygon points="48,25 56,52 38,52" />
+                <circle cx="34" cy="40" r="2.6" />
+                <circle cx="30" cy="48" r="2.2" />
+                <circle cx="36" cy="49" r="2" />
+              </g>
+            );
+          case 'wild-animals':
+            return (
+              <g fill="none" stroke="#1A1918" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M30 46H47L51 37M32 46L30 53M45 46L47 53M51 37L48 31M51 37L55 32" />
+              </g>
+            );
+          case 'domestic-animals':
+            return (
+              <g fill="#1A1918">
+                <rect x="30" y="37" width="17" height="9" rx="2.5" />
+                <circle cx="49" cy="36" r="3.2" />
+                <path d="M32 46V53M45 46V53" stroke="#1A1918" strokeWidth="2.6" strokeLinecap="round" />
+              </g>
+            );
+          case 'side-winds':
+            return (
+              <g>
+                <line x1="31" y1="27" x2="31" y2="54" stroke="#1A1918" strokeWidth="3" strokeLinecap="round" />
+                <polygon points="31,29 52,33 52,37 31,37" fill="#DC2626" />
+              </g>
+            );
+          case 'queue-ahead':
+            return (
+              <g fill="#1A1918">
+                <rect x="28" y="45" width="24" height="7" rx="2" />
+                <rect x="32" y="36" width="16" height="6" rx="2" />
+                <rect x="35" y="28" width="10" height="5" rx="1.5" />
               </g>
             );
           default:

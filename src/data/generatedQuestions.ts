@@ -797,8 +797,385 @@ export function buildExpandedQuestionBank(): Question[] {
   }
 
   // ------------------------------------------------------------------
-  // 5. DEEP SCENARIO MATRIX (500+ additional authentic exam questions)
+  // 5. COMPREHENSIVE REAL-WORLD EXAM SCENARIOS & DISTINCT QUESTIONS
   // ------------------------------------------------------------------
+  const uniqueExamQuestions: {
+    topicId: TopicId;
+    countries?: CountryCode[];
+    q: string;
+    a: string;
+    w: [string, string, string];
+    exp: string;
+    points?: number;
+    errorCategoryFlag?: 'TRAFFIC_SAFETY' | 'RIGHT_OF_WAY' | 'SERIOUS_FAULT' | 'CRITICAL_4PT';
+  }[] = [
+    // Crossings, Vulnerable Road Users & Hierarchy
+    {
+      topicId: 'vulnerable',
+      q: 'What does a pedestrian holding a white walking cane with RED bands indicate?',
+      a: 'The pedestrian is both visually impaired (blind) and hearing impaired (deaf)',
+      w: ['A school crossing warden on duty', 'A pedestrian wearing medical splints only', 'Someone jogging for charity'],
+      exp: 'Red bands on a white cane signify deafblindness — wait calmly and never honk or rev your engine.',
+      points: 4,
+      errorCategoryFlag: 'CRITICAL_4PT',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'Why must you NEVER wave a pedestrian across the road in front of your vehicle?',
+      a: 'Other approaching drivers or overtaking motorcycles/cyclists may not see them or stop in time',
+      w: ['Hand signals are illegal inside city limits', 'Pedestrians are not allowed on zebra crossings', 'It drains vehicle battery'],
+      exp: 'Waving can lure a pedestrian into the path of another moving lane.',
+      points: 3,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'At a Toucan pedestrian crossing, who is legally permitted to cross together?',
+      a: 'Both pedestrians and cyclists ("Two Can Cross")',
+      w: ['Horse riders and cars only', 'Motorcycles and trams only', 'Buses and taxis only'],
+      exp: 'Toucan crossings are shared signalized crossings for pedestrians and cyclists.',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'What does a flashing amber light at a Pelican crossing require drivers to do?',
+      a: 'Give way to any pedestrians still on the crossing, then proceed cautiously if the crossing is clear',
+      w: ['Stop and wait until the next green cycle even when empty', 'Accelerate sharply before red returns', 'Sound the horn to clear pedestrians'],
+      exp: 'Flashing amber means yield to pedestrians still crossing; move on only when clear.',
+      points: 4,
+      errorCategoryFlag: 'RIGHT_OF_WAY',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'How should you overtake or pass a horse and rider on a narrow country road?',
+      a: 'Slow down under 15 mph (20 km/h), give at least 2 m room, and pass quietly without revving or honking',
+      w: ['Rev the engine gently so the horse notices you', 'Pass quickly at 60 km/h close to the kerb', 'Flash main beams behind the horse'],
+      exp: 'Sudden engine noise, horns, or close passes can panic horses into live traffic.',
+      points: 4,
+      errorCategoryFlag: 'CRITICAL_4PT',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'Why are rental e-scooters a high-risk urban hazard near junctions and kerbs?',
+      a: 'They accelerate rapidly, make almost no sound, and their small wheels wobble easily over potholes or tram tracks',
+      w: ['They have louder exhausts than motorcycles', 'They only operate on motorways', 'They require a heavy goods licence'],
+      exp: 'Always leave at least 1.5 m clearance and check blind spots before turning.',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'A long articulated lorry ahead signals to turn right/left and swings slightly the opposite direction first. Why?',
+      a: 'Its rear wheels cut inside the turn radius — it swings wide to avoid mounting the kerb; hold back',
+      w: ['The driver changed their mind — overtake quickly on the inside gap', 'Its steering gear is broken', 'It is pulling over to park'],
+      exp: 'Never sneak up the inside of a turning truck or bus; you will be crushed against the kerb.',
+      points: 4,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'In slow or queued urban traffic, why must you check mirrors and glance over your shoulder before drifting lanes?',
+      a: 'Motorcyclists and cyclists frequently filter cautiously between slow lanes of traffic',
+      w: ['Because indicators turn off cruise control', 'Because pedestrians always walk on motorway centrelines', 'Only when driving an electric bus'],
+      exp: 'A quick shoulder "lifesaver" glance catches narrow motorcycles hidden in blind spots.',
+    },
+    {
+      topicId: 'vulnerable',
+      q: 'If you cannot see the truck driver’s face in their side wing mirrors while following behind a lorry:',
+      a: 'You are sitting in their blind spot and the truck driver cannot see you at all',
+      w: ['They can still see your tyres on radar', 'It is safe to overtake closely on the kerb side', 'They are signalling for you to pass'],
+      exp: '"If you can\'t see their mirrors, they can\'t see you" — drop back or pass decisively when safe.',
+    },
+
+    // Smart Motorways, Tunnels, Weather & Physics
+    {
+      topicId: 'rules',
+      q: 'On a smart motorway gantry, a red "X" is illuminated directly above your lane. What must you do?',
+      a: 'Move out of that closed lane safely as soon as possible and never drive under a Red X',
+      w: ['Continue in the lane for 1 km to reach your exit', 'Ignore it unless police cones are placed', 'Speed up to clear the closed section quickly'],
+      exp: 'Driving past a Red X is an illegal offence carrying fines and penalty points.',
+      points: 5,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'rules',
+      q: 'If a major fire breaks out inside a road tunnel and traffic stops, what should you do?',
+      a: 'Switch off the engine, leave the keys in the ignition, and evacuate on foot toward green emergency exit signs',
+      w: ['Lock the car and take your keys with you', 'Reverse back out of the tunnel blindly', 'Stay inside with air conditioning on full'],
+      exp: 'Leaving the keys lets firefighters move abandoned vehicles out of rescue paths.',
+      points: 4,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'alertness',
+      q: 'When approaching a sudden stationary motorway queue ahead, how should you alert drivers behind?',
+      a: 'Brake early and switch on hazard warning lights briefly until traffic behind slows down',
+      w: ['Sound your horn continuously for 30 seconds', 'Flash reverse lights', 'Pull onto the grass median immediately'],
+      exp: 'Brief hazard warning flashes warn fast-approaching drivers of unexpected sudden queues ahead.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'After driving slowly in first gear through shallow floodwater on a road, what must you do next?',
+      a: 'Lightly apply the foot brake on a clear safe stretch to dry wet brake discs/pads',
+      w: ['Pull the handbrake hard at 70 km/h', 'Turn off ABS', 'Avoid touching the brakes for the next 20 km'],
+      exp: 'Wet brake pads lose friction; gentle intermittent braking restores dry stopping performance.',
+      points: 3,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'alertness',
+      q: 'Before setting off on a winter morning, you cleared the windscreen and mirrors but left 8 cm of snow on the car roof. Why is this dangerous?',
+      a: 'Braking can slide heavy roof snow onto your windscreen, blocking all forward vision or hitting cars behind',
+      w: ['Snow on the roof cools the catalytic converter too much', 'It increases tyre grip artificially', 'Only illegal for convertibles'],
+      exp: 'All windows, lights, mirrors, number plates, and roof snow/ice must be cleared before driving.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'Driving on packed snow or slushy hills, which gear and throttle technique minimizes wheelspin?',
+      a: 'Select a higher gear (pull away gently in 2nd if needed) with smooth throttle and gentle steering',
+      w: ['Rev hard in 1st gear until tyres dig down', 'Pump ABS repeatedly', 'Coast down hills in neutral'],
+      exp: 'Higher gears deliver gentler torque to wheels, preventing traction loss on snow/ice.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'When are roads generally MOST slippery after a long dry summer spell?',
+      a: 'During the first 10–15 minutes of light rain before oil, dust, and rubber residue wash away',
+      w: ['After three hours of heavy downpour', 'At noon on dry tarmac', 'Inside ventilated multi-storey garages'],
+      exp: 'Light rain mixes with surface oil to form a greasy film; double your gap when drizzle starts.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'What does an illuminated blue snow-chain circular sign require on an alpine mountain pass?',
+      a: 'Snow chains must be fitted to the vehicle’s driven axle wheels to proceed legally',
+      w: ['Four-wheel drive vehicles may drive at 120 km/h', 'Winter tyres alone are strictly banned', 'Hazard lights must stay on'],
+      exp: 'Mandatory snow-chain routes cap speed (typically 50 km/h) and require chains on driven wheels.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'Why must you switch from high-beam to dipped/low headlights in thick fog?',
+      a: 'High beams reflect directly off dense fog droplets back into your eyes, worsening glare and visibility',
+      w: ['Low beams use no battery power', 'High beams melt ice on signage', 'Fog lights only operate when main beams are off legally anyway'],
+      exp: 'Always use dipped headlights plus fog lights when visibility drops below 100 metres — and turn fog lights off once clear.',
+      points: 3,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'alertness',
+      q: 'How far ahead should experienced defensive drivers scan to anticipate hazards calmly?',
+      a: '12 to 15 seconds down the road while checking mirrors every 5–8 seconds',
+      w: ['Only the bumper 2 metres ahead', 'Only inside your bonnet shadow', 'Check mirrors once every 10 minutes'],
+      exp: 'High visual lead time lets you adjust smoothly without emergency braking.',
+    },
+    {
+      topicId: 'alertness',
+      q: 'When overtaking a tall, box-sided lorry on a windy exposed viaduct, what should you prepare for?',
+      a: 'A sudden strong sideways crosswind gust the moment you pass clear of the lorry’s shelter',
+      w: ['Zero wind resistance everywhere beside the truck', 'Your engine stalling from vacuum', 'Tyres inflating rapidly'],
+      exp: 'Hold the steering wheel firmly with both hands when clearing high-sided vehicles.',
+    },
+
+    // Vehicle Safety, ADAS, Child Seats & Cargo
+    {
+      topicId: 'safety',
+      q: 'Modern cars include Autonomous Emergency Braking (AEB) and Adaptive Cruise Control. What is a critical limitation?',
+      a: 'Sensors/cameras can be blinded by heavy rain, mud, snow, or low glare — the human driver stays 100% responsible',
+      w: ['AEB lets the driver legally sleep on motorways', 'Cruise control guarantees stopping at all red lights', 'Clean sensors double engine horsepower'],
+      exp: 'ADAS assists the driver but never replaces active observation and control.',
+      points: 3,
+      errorCategoryFlag: 'TRAFFIC_SAFETY',
+    },
+    {
+      topicId: 'safety',
+      q: 'When placing a rear-facing infant safety seat on the front passenger seat, what is MANDATORY?',
+      a: 'Deactivate / switch OFF the front passenger airbag completely',
+      w: ['Inflate front tyres to 50 psi', 'Turn the airbag sensitivity to maximum', 'Only buckle the lap strap'],
+      exp: 'An exploding front airbag strikes the back of a rear-facing infant seat with fatal force.',
+      points: 5,
+      errorCategoryFlag: 'CRITICAL_4PT',
+    },
+    {
+      topicId: 'safety',
+      q: 'How should you adjust the driver’s head restraint (headrest) to prevent whiplash injury in a rear-end collision?',
+      a: 'Raise it so the rigid centre supports the back of your head level with the tops of your ears and eyes',
+      w: ['Push it down as low as possible against your neck', 'Recline the seatback 45 degrees backwards', 'Remove the headrest on short city trips'],
+      exp: 'Properly aligned head restraints catch the skull on rebound to protect cervical vertebrae.',
+    },
+    {
+      topicId: 'safety',
+      q: 'When are car tyre pressures measured most accurately?',
+      a: 'Before driving long distances, when the tyres are COLD',
+      w: ['Immediately after 2 hours on a summer motorway', 'After braking hard down a mountain', 'With the car jacked in the air while hot'],
+      exp: 'Heat raises air pressure inside tyres, giving misleadingly high readings when hot.',
+    },
+    {
+      topicId: 'safety',
+      q: 'Why does a trailer starting to "snake" (sway violently side to side) happen, and how do you recover?',
+      a: 'Caused by excess speed or tail-heavy loading; ease gently off the accelerator without slamming the brakes',
+      w: ['Accelerate sharply to pull the trailer straight', 'Jerking the steering left and right quickly', 'Pull the handbrake hard immediately'],
+      exp: 'Reducing speed smoothly allows trailer oscillation to damp out naturally.',
+    },
+    {
+      topicId: 'safety',
+      q: 'What is the purpose of a vehicle’s catalytic converter in the exhaust system?',
+      a: 'It chemically converts harmful exhaust gases into less toxic emissions (like CO2, water, and nitrogen)',
+      w: ['It reduces road tyre noise', 'It charges the 12V starter battery', 'It cools the ABS hydraulic pump'],
+      exp: 'Never start or run a petrol/diesel engine inside an enclosed garage due to odourless carbon monoxide.',
+    },
+    {
+      topicId: 'safety',
+      q: 'While driving, your rear wheels lose grip and skid to the RIGHT (oversteer). How should you steer?',
+      a: 'Ease off pedals smoothly and steer gently toward the RIGHT (into the direction of the skid)',
+      w: ['Steer sharply left and slam the brakes', 'Pull the handbrake up completely', 'Shift into reverse'],
+      exp: 'Steering into the skid realigns the front wheels with the car’s direction of travel.',
+    },
+    {
+      topicId: 'safety',
+      q: 'Your foot brake pedal suddenly sinks to the floor with almost no resistance. What steps stop the car safely?',
+      a: 'Pump the brake pedal rapidly, downshift to lower gears for engine braking, and apply the handbrake gently with its button pressed',
+      w: ['Switch off the ignition immediately (which locks the steering wheel)', 'Yank the handbrake up fully in 0.1 seconds', 'Open the door to drag your foot'],
+      exp: 'Never switch off the ignition while moving — it disables power steering and risks locking the steering column.',
+      points: 4,
+      errorCategoryFlag: 'CRITICAL_4PT',
+    },
+    {
+      topicId: 'safety',
+      q: 'Where should heavy suitcases or tools be placed when loading a passenger car?',
+      a: 'Low down in the boot, wedged firmly against the rear seatback',
+      w: ['Loose on the rear parcel shelf', 'Balanced on top of the front passenger dashboard', 'Strapped to an unlocked roof'],
+      exp: 'Unsecured objects on the parcel shelf turn into high-speed projectiles under emergency braking.',
+    },
+    {
+      topicId: 'safety',
+      q: 'Electric vehicles (EVs) often use strong regenerative braking when you lift off the accelerator. What happens?',
+      a: 'The electric motor acts as a generator to slow the car and recharge the battery, turning on brake lights at high deceleration',
+      w: ['It permanently locks the steering at roundabouts', 'It disconnects the 12V hazard lights', 'It only works when reversing'],
+      exp: 'Regenerative braking saves brake pad wear and extends EV range, especially in city stop-and-go driving.',
+    },
+
+    // Intersections, Junctions & Priority Scenarios
+    {
+      topicId: 'intersections',
+      q: 'When turning into a major dual carriageway across a central reservation that is narrower than your car’s length:',
+      a: 'Wait at the give-way line until BOTH carriageways are completely clear before crossing',
+      w: ['Pull into the narrow central gap and let your rear overhang block the fast lane', 'Stop halfway and sound your horn', 'Drive onto the grass median'],
+      exp: 'Leaving your boot or bonnet sticking into a fast lane invites high-speed side impacts.',
+      points: 4,
+      errorCategoryFlag: 'RIGHT_OF_WAY',
+    },
+    {
+      topicId: 'intersections',
+      q: 'How should two lanes of slow-moving traffic merge where a lane closure forces them into one ("Zipper Merge")?',
+      a: 'Use both lanes cleanly up to the merge point and alternate one vehicle from each lane like a zip',
+      w: ['Stop 500 m early in one long queue and block cars in the second lane from passing', 'Speed up to block anyone next to you', 'Drive onto the hard shoulder'],
+      exp: 'Late alternate "zipper" merging reduces total queue length by nearly half.',
+    },
+    {
+      topicId: 'intersections',
+      q: 'At a painted mini-roundabout with a solid white circle in the centre, how must a standard passenger car proceed?',
+      a: 'Drive around the painted centre island normally and avoid U-turns across it',
+      w: ['Drive straight across the painted white centre circle to save time', 'Treat it as a 4-way stop with no priority rules', 'Ignore circulating vehicles from the right/left'],
+      exp: 'Only long heavy vehicles unable to make the tight turning circle may run over the painted centre mound.',
+    },
+    {
+      topicId: 'intersections',
+      q: 'Waiting in a junction to turn across oncoming traffic, why keep your front wheels pointed straight ahead?',
+      a: 'If struck from behind, your car moves straight forward instead of being pushed into oncoming lanes',
+      w: ['It reduces tyre tread depth legally', 'Power steering breaks if wheels turn while stopped', 'To turn faster without indicating'],
+      exp: 'Pre-angling wheels across the centre line exposes your passengers to head-on impacts if rear-ended.',
+    },
+    {
+      topicId: 'intersections',
+      q: 'Approaching a green traffic circle (solid green) while turning across oncoming traffic, who has priority?',
+      a: 'Oncoming vehicles going straight and pedestrians crossing the side street both have priority over you',
+      w: ['You have absolute protected priority over everyone', 'Only buses have priority', 'Whoever flashes headlights first'],
+      exp: 'Only a protected green arrow clears oncoming traffic; a solid green requires yielding on unprotected turns.',
+      points: 4,
+      errorCategoryFlag: 'RIGHT_OF_WAY',
+    },
+    {
+      topicId: 'intersections',
+      q: 'Why must you NEVER stop or queue over painted white zigzag lines near a pedestrian crossing?',
+      a: 'Parked or queuing vehicles block sightlines between approaching drivers and pedestrians stepping onto the crossing',
+      w: ['The white paint damages rubber tyres', 'Emergency sirens fail inside zigzag markings', 'Zigzag markings only apply to buses'],
+      exp: 'Stopping or overtaking within pedestrian crossing zigzags is an offence with penalty points.',
+    },
+
+    // Country & Regional High-Yield Questions (covering all 16 countries/regions)
+    {
+      topicId: 'rules',
+      countries: ['uk'],
+      q: 'On a UK three-lane motorway, which lanes are strictly reserved for overtaking and must you leave after passing?',
+      a: 'Lanes 2 and 3 — always return smoothly to Lane 1 (the left lane) once overtaking is complete',
+      w: ['Stay permanently in Lane 2 so you never need to change lanes', 'Use the hard shoulder for slow cars', 'Overtake routinely on the left in Lane 1 at 70 mph'],
+      exp: 'Middle-lane hogging wastes motorway capacity; keep left unless overtaking (Highway Code Rule 264).',
+    },
+    {
+      topicId: 'rules',
+      countries: ['uk'],
+      q: 'In Great Britain, when must a warning triangle NEVER be placed behind your broken-down vehicle?',
+      a: 'Never on a motorway (place 45 m behind only on other roads if safe to do so)',
+      w: ['Never on quiet country lanes', 'Only on wet tarmac', 'Never when hazard lights are broken'],
+      exp: 'Walking down a live motorway shoulder to place a triangle is extremely hazardous (Highway Code Rule 274).',
+    },
+    {
+      topicId: 'rules',
+      countries: ['us'],
+      q: 'Along a painted US kerb, what does a RED curb generally prohibit for drivers?',
+      a: 'No stopping, standing, or parking at any time (emergency/fire zone)',
+      w: ['Free 2-hour passenger parking', 'Loading commercial freight only', 'Electric vehicle charging only'],
+      exp: 'Standard US kerb codes: Red = No Stopping/Parking; White = Brief passenger pick-up/drop-off; Yellow = Loading; Green = Short time limit; Blue = Disabled placard.',
+    },
+    {
+      topicId: 'rules',
+      countries: ['us'],
+      q: 'On US highways, what does a painted white diamond symbol in the far-left lane signify?',
+      a: 'High-Occupancy Vehicle (HOV / Carpool) or restricted transit/EV lane requiring minimum passenger count',
+      w: ['Free passing zone for trucks', 'Pedestrian crossing lane ahead', 'Reversible tunnel brake check zone'],
+      exp: 'Driving solo in an HOV diamond lane during restricted hours carries heavy fines.',
+    },
+    {
+      topicId: 'rules',
+      countries: ['au'],
+      q: 'On an Australian road with a continuous double white centre line, when is crossing it prohibited?',
+      a: 'You must NOT cross unbroken double lines to overtake (except where allowed to enter/leave a property cleanly)',
+      w: ['Legal to overtake anytime below 60 km/h', 'Cross freely at blind crests', 'Only forbidden at night'],
+      exp: 'Double continuous centre lines prohibit overtaking across all Australian state Road Rules.',
+    },
+    {
+      topicId: 'intersections',
+      countries: ['eu'],
+      q: 'In Germany, you see a solid green arrow sign ("Grünpfeil") mounted beside a red traffic light. What must you do before turning right?',
+      a: 'Come to a COMPLETE STOP behind the stop line (just like a STOP sign), yield to all traffic/pedestrians, then turn right',
+      w: ['Roll through at 30 km/h without stopping', 'Wait until the light turns green — never turn on a green metal arrow', 'Honk and force cross traffic to yield'],
+      exp: 'Failing to come to a full standstill before turning at a German Grünpfeil costs a heavy fine and Flensburg point.',
+      points: 4,
+      errorCategoryFlag: 'RIGHT_OF_WAY',
+    },
+    {
+      topicId: 'rules',
+      countries: ['il'],
+      q: 'In Israel, what is the "New Driver" (נהג חדש) passenger limit rule under 21 without an accompanying experienced driver?',
+      a: 'Maximum 2 passengers until age 21 or completion of the 2-year New Driver period (unless a qualified escort sits beside them)',
+      w: ['Unlimited passengers immediately from day one', 'Zero passengers ever allowed for 5 years', 'Only family members under 12'],
+      exp: 'Strict passenger caps and mandatory yellow "נהג חדש" rear-window sign apply to new Israeli drivers.',
+    },
+  ];
+
+  for (const uq of uniqueExamQuestions) {
+    const options = [uq.a, ...uq.w];
+    const rotate = seq % 4;
+    const rotated = options.map((_, i) => options[(i - rotate + 4) % 4]);
+    out.push({
+      id: nextId('gen-unique'),
+      topicId: uq.topicId,
+      countries: uq.countries,
+      prompt: uq.q,
+      options: rotated,
+      correctIndex: rotated.indexOf(uq.a),
+      explanation: uq.exp,
+      points: uq.points,
+      errorCategoryFlag: uq.errorCategoryFlag,
+    });
+  }
+
+  // Deep multi-environment drills (12 distinct core rules × 16 real driving environments = 192 Qs)
   const deepTopics: {
     topicId: TopicId;
     q: string;
@@ -901,38 +1278,14 @@ export function buildExpandedQuestionBank(): Question[] {
     'Evening Dusk',
     'Rainy Morning',
     'Winter Frost',
-    'Weekend Traffic',
     'Peak Rush Hour',
-    'Multi-Lane Boulevard',
-    'Narrow Village Street',
-    'Industrial Corridor',
-    'Coastal Road',
     'Mountain Descent',
     'Roundabout Approach',
     'Night Driving',
     'Heavy Fog',
-    'Holiday Travel',
     'Construction Zone',
     'Tram Corridor',
-    'Expressway Exit',
     'Residential Zone',
-    'Bridge Crossing',
-    'Tunnel Approach',
-    'Shopping District',
-    'Bus Priority Route',
-    'Cycle Lane Corridor',
-    'Level Crossing',
-    'Unlit Country Lane',
-    'Wet Tarmac',
-    'High Crosswind',
-    'Airport Ring Road',
-    'Hospital Zone',
-    'University Campus',
-    'Park Perimeter',
-    'Harbour Road',
-    'Bypass Highway',
-    'Slip Road Merge',
-    'Dual Carriageway',
   ];
 
   for (const dt of deepTopics) {

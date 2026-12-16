@@ -220,7 +220,7 @@ export function RoadSignsScreen({
   const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
   const [viewMode, setViewMode] = useState<'browse' | 'game'>('browse');
-  const [filter, setFilter] = useState<'all' | 'warning' | 'regulatory' | 'priority'>('all');
+  const [filter, setFilter] = useState<'all' | 'warning' | 'regulatory' | 'priority' | 'informational'>('all');
   const [query, setQuery] = useState('');
   const [gameIdx, setGameIdx] = useState(0);
   const [gameChoice, setGameChoice] = useState<number | null>(null);
@@ -412,10 +412,11 @@ export function RoadSignsScreen({
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-3">
         {(
           [
-            { id: 'all', label: 'All Signs' },
+            { id: 'all', label: `All (${ROAD_SIGNS.length})` },
             { id: 'priority', label: 'Priority' },
             { id: 'warning', label: 'Warning' },
             { id: 'regulatory', label: 'Regulatory' },
+            { id: 'informational', label: 'Info' },
           ] as const
         ).map((tab) => (
           <button
