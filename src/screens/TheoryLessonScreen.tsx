@@ -11,7 +11,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getUiStrings } from '../data/i18n';
 import { REGIONAL_STATUTORY_PACKS } from '../data/regionalTheoryPacks';
 import { getTopicLesson } from '../data/theoryLessons';
@@ -28,7 +28,7 @@ export function TheoryLessonScreen({
   onBack: () => void;
   onNavigate: (route: ActiveRoute) => void;
 }) {
-  const { state, country, isRtl, markLessonComplete, showToast } = useAppStore();
+  const { state, country, isRtl, markLessonComplete, markFlashcardMastered, showToast } = useAppStore();
   const lesson = getTopicLesson(topicId, country, state.language);
   const ui = getUiStrings(state.language);
   const statutory = REGIONAL_STATUTORY_PACKS[country.code];
@@ -48,10 +48,17 @@ export function TheoryLessonScreen({
   const isCardSaved = savedCards.includes(cardIndex);
 
   const goToCard = (nextIdx: number) => {
+    markFlashcardMastered(`${topicId}:${cardIndex}`);
     setFlipped(false);
     setQuickCheckChoice(null);
     setCardIndex(nextIdx);
   };
+
+  useEffect(() => {
+    if (flipped) {
+      markFlashcardMastered(`${topicId}:${cardIndex}`);
+    }
+  }, [flipped, topicId, cardIndex, markFlashcardMastered]);
 
   const toggleSaveCard = () => {
     setSavedCards((prev) =>
@@ -91,18 +98,14 @@ export function TheoryLessonScreen({
           </button>
         </div>
 
-        {/* Step Progress Strip */}
-        <div className="flex gap-1.5 mb-4">
-          {Array.from({ length: totalCards }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => goToCard(i)}
-              className={`h-1.5 flex-1 rounded-full transition-colors cursor-pointer ${
-                i <= cardIndex ? 'bg-[#0F503C]' : 'bg-[#D6D5D2]'
-              }`}
+        {/* Smooth Progress Bar */}
+        <div className="mb-4">
+          <div className="h-2 rounded-full bg-[#ECEBE9] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#0F503C] transition-all duration-300"
+              style={{ width: `${Math.round(((cardIndex + 1) / Math.max(1, totalCards)) * 100)}%` }}
             />
-          ))}
+          </div>
         </div>
 
         {/* Interactive Flip Flashcard */}
@@ -289,6 +292,7 @@ export function TheoryLessonScreen({
         <button
           type="button"
           onClick={() => {
+            markFlashcardMastered(`${topicId}:${cardIndex}`);
             if (isLast) {
               markLessonComplete(topicId);
               showToast(ui.lessonCompleted, 'success');

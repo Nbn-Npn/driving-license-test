@@ -94,11 +94,15 @@ function GreenWayShell() {
           goTab('theory');
           return;
         case 'practice-topics':
-        case 'test-options':
         case 'results':
         case 'hazard-list':
-        case 'quiz':
           goTab('practice');
+          return;
+        case 'test-options':
+          goTab(route.topicId === 'mock' ? 'overview' : 'practice');
+          return;
+        case 'quiz':
+          goTab(route.session.mode === 'exam' ? 'overview' : 'practice');
           return;
         case 'hazard-player':
           setRoute({ name: 'hazard-list' });
@@ -261,7 +265,7 @@ function GreenWayShell() {
                 {route.name === 'test-options' && (
                   <TestOptionsScreen
                     topicId={route.topicId}
-                    onBack={() => goTab('practice')}
+                    onBack={() => goTab(route.topicId === 'mock' ? 'overview' : 'practice')}
                     onNavigate={setRoute}
                   />
                 )}
@@ -269,7 +273,7 @@ function GreenWayShell() {
                 {route.name === 'quiz' && (
                   <QuizScreen
                     initialSession={route.session}
-                    onExit={() => goTab('practice')}
+                    onExit={() => goTab(route.session.mode === 'exam' ? 'overview' : 'practice')}
                     onComplete={(result) => setRoute({ name: 'results', result })}
                   />
                 )}
@@ -284,6 +288,7 @@ function GreenWayShell() {
                     onNextTest={() =>
                       setRoute({ name: 'test-options', topicId: 'random' })
                     }
+                    onOpenHazard={() => setRoute({ name: 'hazard-list' })}
                   />
                 )}
 

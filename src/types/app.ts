@@ -58,6 +58,32 @@ export type ActiveRoute =
   | { name: 'hazard-list' }
   | { name: 'hazard-player'; clipId: string };
 
+export interface ExamSectionRule {
+  id: string;
+  title: string;
+  count: number;
+  minCorrect: number;
+  topicFilter?: TopicId[];
+}
+
+export interface ExamSectionConfig {
+  id: string;
+  title: string;
+  startIndex: number;
+  count: number;
+  minCorrect: number;
+  isCaseStudy?: boolean;
+  caseStudyText?: string;
+}
+
+export interface ExamSectionResult {
+  title: string;
+  correct: number;
+  total: number;
+  minCorrect: number;
+  passed: boolean;
+}
+
 export interface SubRegion {
   id: string;
   name: string;
@@ -71,6 +97,10 @@ export interface SubRegion {
   rightOfWayCap?: number;
   critical4PtFailCount?: number;
   noBacktrack?: boolean;
+  errorPointScoring?: { maxErrorPoints: number; twoFivePtFail: boolean };
+  perQuestionSec?: number;
+  hasCaseStudy?: boolean;
+  sections?: ExamSectionRule[];
 }
 
 export interface CountryConfig {
@@ -238,6 +268,12 @@ export interface QuizSession {
   rightOfWayCap?: number;
   critical4PtFailCount?: number;
   noBacktrack?: boolean;
+  authorityLabel?: string;
+  regionLabel?: string;
+  sections?: ExamSectionConfig[];
+  errorPointScoring?: { maxErrorPoints: number; twoFivePtFail: boolean };
+  questionErrorPoints?: Record<string, number>;
+  perQuestionSec?: number;
 }
 
 export interface QuizResult {
@@ -256,6 +292,13 @@ export interface QuizResult {
   weightedPointsEarned?: number;
   weightedPointsTotal?: number;
   capFailureReason?: string;
+  authorityLabel?: string;
+  regionLabel?: string;
+  durationSec?: number;
+  sectionResults?: ExamSectionResult[];
+  errorPointsTotal?: number;
+  maxErrorPoints?: number;
+  fivePointErrors?: number;
 }
 
 export interface DayActivity {
@@ -295,6 +338,7 @@ export interface AppState {
   dailyGoal: number;
   weekActivity: DayActivity[];
   completedLessons: TopicId[];
+  masteredFlashcards: string[];
   questionStats: Record<string, QuestionStat>;
   bookmarks: string[];
   hazardScores: Record<string, number>; // clipId -> best score out of 5

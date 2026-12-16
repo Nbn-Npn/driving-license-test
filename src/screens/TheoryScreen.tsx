@@ -4,6 +4,7 @@ import { TOPICS } from '../data/countries';
 import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { ROAD_SIGNS } from '../data/signs';
+import { getTopicFlashcardCount } from '../data/theoryLessons';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
 import { ProgressRing, TopHeader } from '../components/ui/Controls';
@@ -19,8 +20,8 @@ export function TheoryScreen({
 }) {
   const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
-  const questions = getQuestionsForCountry(country);
-  const seenTotal = questions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
+  const totalFlashcards = TOPICS.reduce((sum, t) => sum + getTopicFlashcardCount(t.id, country), 0);
+  const masteredTotal = state.masteredFlashcards.length;
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-32">
@@ -30,7 +31,7 @@ export function TheoryScreen({
       />
 
       <div className="space-y-3.5">
-        {/* 4-Column Stat Strip directly on Theory main page */}
+        {/* 4-Column Theory Stat Strip (Modules / Studied / Flashcards / Mastered) */}
         <div className="bg-white rounded-[20px] p-3.5 gw-shadow-card grid grid-cols-4 gap-2 text-center">
           <div>
             <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{TOPICS.length}</p>
@@ -43,12 +44,12 @@ export function TheoryScreen({
             <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.studiedLabel}</p>
           </div>
           <div>
-            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{questions.length}</p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.questionsLabel}</p>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{totalFlashcards}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Flashcards</p>
           </div>
           <div>
-            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{seenTotal}</p>
-            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.seenLabel}</p>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{masteredTotal}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">Mastered</p>
           </div>
         </div>
 
@@ -77,7 +78,10 @@ export function TheoryScreen({
         {/* ALL 6 Theory Modules directly on the Main Theory Page */}
         <div className="space-y-2.5">
           {TOPICS.map((topic) => {
-            const list = questions.filter((q) => q.topicId === topic.id);
+            const deckCount = getTopicFlashcardCount(topic.id, country);
+            const masteredInDeck = state.masteredFlashcards.filter((k) =>
+              k.startsWith(`${topic.id}:`),
+            ).length;
             const isStudied = state.completedLessons.includes(topic.id);
             const localizedTopic = ui.topics[topic.id];
 
@@ -103,11 +107,11 @@ export function TheoryScreen({
                       {isStudied ? (
                         <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F503C]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          {ui.lessonCompleted}
+                          {ui.lessonCompleted} • {deckCount} Flashcards
                         </span>
                       ) : (
                         <span className="text-[11.5px] font-bold text-[#6E6D6B] tabular-nums">
-                          Flashcards • {list.length} Qs
+                          {deckCount} Flashcards • {Math.min(masteredInDeck, deckCount)}/{deckCount} mastered
                         </span>
                       )}
                     </div>

@@ -35,6 +35,7 @@ const INITIAL_STATE: AppState = {
   downloadedLanguages: ['en'],
   dailyGoal: 15,
   completedLessons: ['signs'],
+  masteredFlashcards: [],
   weekActivity: [
     { dayNum: 8, dayShort: 'Mon', questionsAnswered: 18 },
     { dayNum: 9, dayShort: 'Tue', questionsAnswered: 15 },
@@ -138,6 +139,7 @@ function loadState(): AppState {
     return {
       ...INITIAL_STATE,
       ...parsed,
+      masteredFlashcards: parsed.masteredFlashcards ?? [],
       profile: { ...INITIAL_STATE.profile, ...(parsed.profile ?? {}) },
       settings: { ...INITIAL_STATE.settings, ...(parsed.settings ?? {}) },
     };
@@ -158,6 +160,7 @@ interface AppContextValue {
   setLanguage: (lang: AppLanguage) => void;
   downloadAndSetLanguage: (lang: AppLanguage) => Promise<void>;
   markLessonComplete: (topicId: TopicId) => void;
+  markFlashcardMastered: (cardKey: string) => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   setVehicleCategory: (cat: VehicleCategory) => void;
   setDailyGoal: (goal: number) => void;
@@ -268,6 +271,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         completedLessons: nextLessons,
         testHistory: [...prev.testHistory, entry],
+      };
+    });
+  }, []);
+
+  const markFlashcardMastered = useCallback((cardKey: string) => {
+    setState((prev) => {
+      if (prev.masteredFlashcards.includes(cardKey)) return prev;
+      return {
+        ...prev,
+        masteredFlashcards: [...prev.masteredFlashcards, cardKey],
       };
     });
   }, []);
@@ -412,6 +425,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setLanguage,
         downloadAndSetLanguage,
         markLessonComplete,
+        markFlashcardMastered,
         updateProfile,
         setVehicleCategory,
         setDailyGoal,

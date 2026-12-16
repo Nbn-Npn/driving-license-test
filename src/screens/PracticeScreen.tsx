@@ -1,4 +1,5 @@
 import { Bookmark, ChevronRight, Lock, RotateCcw, Shuffle, Zap } from 'lucide-react';
+import { TOPICS } from '../data/countries';
 import { HAZARD_CLIPS } from '../data/hazardClips';
 import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
@@ -30,6 +31,10 @@ export function PracticeScreen({
     return st && st.incorrect > 0 && st.lastCorrect === false;
   }).length;
 
+  const practicedTopicsCount = TOPICS.filter((t) =>
+    questions.some((q) => q.topicId === t.id && (state.questionStats[q.id]?.seen ?? 0) > 0),
+  ).length;
+
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-28">
       <TopHeader
@@ -38,6 +43,28 @@ export function PracticeScreen({
       />
 
       <div className="space-y-4">
+        {/* 4-Column Practice Stat Banner (Modules / Studied / Questions / Seen) */}
+        <div className="bg-white rounded-[20px] p-3.5 gw-shadow-card grid grid-cols-4 gap-2 text-center">
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{TOPICS.length}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.modulesLabel}</p>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-[#0F503C] tabular-nums">
+              {practicedTopicsCount}/{TOPICS.length}
+            </p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.studiedLabel}</p>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{questions.length}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.questionsLabel}</p>
+          </div>
+          <div>
+            <p className="text-[17px] font-extrabold text-[#1A1918] tabular-nums">{seenCount}</p>
+            <p className="text-[11px] font-medium text-[#6E6D6B]">{ui.seenLabel}</p>
+          </div>
+        </div>
+
         {/* 2-Column Mode Cards: Practice Questions & Hazard Clips */}
         <div className="grid grid-cols-2 gap-3">
           <button
