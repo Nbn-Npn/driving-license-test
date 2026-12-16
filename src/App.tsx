@@ -89,6 +89,7 @@ function GreenWayShell() {
 
       switch (route.name) {
         case 'theory-lesson':
+        case 'theory-smart-review':
         case 'theory-topics':
         case 'road-signs':
           goTab('theory');
@@ -253,11 +254,22 @@ function GreenWayShell() {
                   />
                 )}
 
+                {route.name === 'theory-smart-review' && (
+                  <TheoryLessonScreen
+                    smartReview
+                    onBack={() => goTab('theory')}
+                    onNavigate={setRoute}
+                  />
+                )}
+
                 {route.name === 'road-signs' && (
                   <RoadSignsScreen
                     onBack={() => goTab('theory')}
                     onStartSignsQuiz={() =>
                       setRoute({ name: 'test-options', topicId: 'signs' })
+                    }
+                    onSwitchToCards={() =>
+                      setRoute({ name: 'theory-lesson', topicId: 'signs' })
                     }
                   />
                 )}

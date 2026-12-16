@@ -51,6 +51,7 @@ export type ActiveRoute =
   | { name: 'theory-topics' }
   | { name: 'practice-topics' }
   | { name: 'theory-lesson'; topicId: TopicId }
+  | { name: 'theory-smart-review' }
   | { name: 'road-signs' }
   | { name: 'test-options'; topicId: TopicId | 'random' | 'mistakes' | 'bookmarks' | 'marathon' | 'mock' }
   | { name: 'quiz'; session: QuizSession }
@@ -301,6 +302,13 @@ export interface QuizResult {
   fivePointErrors?: number;
 }
 
+export interface FlashcardSrsState {
+  box: number; // 1..5 Leitner box
+  nextReviewAt: number;
+  lapses: number;
+  lastRatedAt: number;
+}
+
 export interface DayActivity {
   dayNum: number;
   dayShort: string;
@@ -339,6 +347,7 @@ export interface AppState {
   weekActivity: DayActivity[];
   completedLessons: TopicId[];
   masteredFlashcards: string[];
+  flashcardSrs: Record<string, FlashcardSrsState>;
   questionStats: Record<string, QuestionStat>;
   bookmarks: string[];
   hazardScores: Record<string, number>; // clipId -> best score out of 5

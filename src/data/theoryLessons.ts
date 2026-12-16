@@ -1,4 +1,11 @@
-import type { AppLanguage, CountryConfig, SignVisualId, TopicId } from '../types/app';
+import type {
+  AppLanguage,
+  CountryConfig,
+  FlashcardSrsState,
+  ScenarioVisualId,
+  SignVisualId,
+  TopicId,
+} from '../types/app';
 import { getUiStrings } from './i18n';
 import { applyLanguagePack } from './languagePacks';
 import { REGIONAL_STATUTORY_PACKS } from './regionalTheoryPacks';
@@ -14,9 +21,27 @@ export interface LessonCard {
   body: string;
   keyFact?: string;
   memoryTrick?: string;
+  recallPrompt?: string;
   quickCheck?: LessonQuickCheck;
   signId?: SignVisualId;
+  scenarioId?: ScenarioVisualId;
 }
+
+export interface InterleavedCard {
+  cardKey: string;
+  topicId: TopicId;
+  topicTitle: string;
+  card: LessonCard;
+}
+
+const ALL_TOPIC_IDS: TopicId[] = [
+  'signs',
+  'rules',
+  'intersections',
+  'alertness',
+  'safety',
+  'vulnerable',
+];
 
 export interface TopicLesson {
   topicId: TopicId;
@@ -221,6 +246,8 @@ export function getTopicLesson(
               : 'When emergency sirens approach, check mirrors, signal, and pull safely toward the kerb without blocking junctions or pedestrian crossings.',
           keyFact: 'Never run a red light or mount a footpath recklessly for sirens',
           memoryTrick: 'Rettungsgasse hand trick: Thumb (left lane) goes LEFT; other fingers (all other lanes) go RIGHT!',
+          scenarioId: country.code === 'us' ? 'school-bus' : undefined,
+          recallPrompt: country.code === 'us' ? 'Recall who must stop for a school bus with flashing red lights on an undivided road.' : undefined,
         },
         {
           heading: '4. Traffic Light Sequences',
@@ -322,12 +349,16 @@ export function getTopicLesson(
               ? 'Box Junctions: Exit must be clear'
               : 'Simultaneous arrival: Yield to the RIGHT',
           memoryTrick: 'Yellow Box rule: "Don\'t enter the box unless your exit is clear—or you\'re turning across oncoming traffic."',
+          scenarioId: country.code === 'uk' ? 'box-junction' : country.code === 'us' ? 'four-way-stop' : 'priorite-droite',
+          recallPrompt: 'Who has priority here? Recall the rule before flipping the card.',
         },
         {
           heading: '2. Roundabouts',
           body: `Yield to vehicles already circulating inside the roundabout approaching from your ${isLeft ? 'right' : 'left'}. Signal clearly as you pass the exit before the one you intend to take.`,
           keyFact: `Give way to traffic from your ${isLeft ? 'RIGHT' : 'LEFT'}`,
           memoryTrick: '12 o\'clock rule: Taking the 1st exit = signal early. Straight ahead = no entry signal, signal AFTER passing the previous exit!',
+          scenarioId: 'roundabout-priority',
+          recallPrompt: 'Which traffic inside this roundabout do you yield to, and when do you signal exit?',
           quickCheck: {
             q: 'Who has priority at a standard roundabout?',
             options: ['Traffic already circulating inside', 'Traffic entering from the side road', 'The fastest vehicle'],
@@ -343,6 +374,7 @@ export function getTopicLesson(
               : 'Keep front wheels pointed straight while waiting to turn across oncoming traffic so a rear-end impact will not push you into oncoming lanes.',
           keyFact: 'Wheels straight while waiting to turn',
           memoryTrick: 'Straight wheels = safe shield! Turning wheels early aims your car straight into oncoming traffic if bumped.',
+          scenarioId: country.code === 'au' ? 'hook-turn' : undefined,
         },
         {
           heading: '4. Multi-Lane Roundabouts',
@@ -361,6 +393,7 @@ export function getTopicLesson(
           body: 'You must NOT enter a yellow criss-cross box junction until your exit road is clear — the ONLY exception is when turning across traffic and your exit is clear except for oncoming vehicles.',
           keyFact: 'Exit blocked = Stay outside the yellow box',
           memoryTrick: 'Never get trapped in the yellow waffle — wait at the line until a car-length opens on the far side!',
+          scenarioId: 'box-junction',
           quickCheck: {
             q: 'When are you allowed to stop inside a yellow box junction?',
             options: ['When traffic ahead stops suddenly', 'Only when waiting to turn across oncoming traffic and your exit is clear', 'Whenever the light is green'],
@@ -439,6 +472,8 @@ export function getTopicLesson(
               : 'Keep at least a 2–3 second following gap in dry conditions. Because kinetic energy grows with speed squared, doubling your speed quadruples (4×) your braking distance.',
           keyFact: 'Double Speed = 4× Braking Distance • Ice = up to 10×',
           memoryTrick: 'UK Multiplier Trick: Thinking ft = Speed mph! Braking multiplier rises +0.5 every 10 mph (20×2=40ft, 30×2.5=75ft, 50×3.5=175ft, 70×4.5=315ft). Gap rule: "Only a fool breaks the 2-second rule."',
+          scenarioId: 'following-distance',
+          recallPrompt: 'Explain the 2-second rule and what happens to braking distance when speed doubles.',
           quickCheck: {
             q: 'If you double your speed from 30 to 60, what happens to your braking distance?',
             options: ['It doubles (2×)', 'It quadruples (4×)', 'It stays the same'],
@@ -450,6 +485,8 @@ export function getTopicLesson(
           body: 'If your steering suddenly feels light in heavy rain, your tyres are riding on a film of water (aquaplaning). Ease gently off the accelerator and hold the wheel straight—never slam the brakes.',
           keyFact: 'Aquaplaning = Ease off gas + steer straight (NO hard braking)',
           memoryTrick: 'Light steering in rain = "Lift & Hold!" Let speed drop naturally until tyres grip again.',
+          scenarioId: 'hydroplaning',
+          recallPrompt: 'If steering goes light in standing water, what should your feet and hands do?',
           signId: 'slippery-road',
         },
         {
@@ -766,6 +803,7 @@ export function getTopicLesson(
       body: applyLanguagePack(c.body, lang, false),
       keyFact: c.keyFact ? applyLanguagePack(c.keyFact, lang, false) : undefined,
       memoryTrick: c.memoryTrick ? applyLanguagePack(c.memoryTrick, lang, false) : undefined,
+      recallPrompt: c.recallPrompt ? applyLanguagePack(c.recallPrompt, lang, false) : undefined,
       quickCheck: c.quickCheck
         ? {
             ...c.quickCheck,
@@ -781,4 +819,74 @@ export function getTopicFlashcardCount(topicId: TopicId, country: CountryConfig)
   const lesson = getTopicLesson(topicId, country, 'en');
   const hasStatutory = Boolean(REGIONAL_STATUTORY_PACKS[country.code]);
   return lesson.cards.length + (hasStatutory ? 1 : 0);
+}
+
+export function getInterleavedReviewDeck(
+  country: CountryConfig,
+  lang: AppLanguage,
+  srs: Record<string, FlashcardSrsState>,
+  limit = 15,
+): InterleavedCard[] {
+  const now = Date.now();
+  const hasStatutory = Boolean(REGIONAL_STATUTORY_PACKS[country.code]);
+  const offset = hasStatutory ? 1 : 0;
+
+  // Build per-topic prioritized queues (due -> box 1 / lapsed -> unseen -> earliest nextReview)
+  const queues: InterleavedCard[][] = ALL_TOPIC_IDS.map((tId) => {
+    const lesson = getTopicLesson(tId, country, lang);
+    const entries = lesson.cards.map((card, i) => {
+      const cardKey = `${tId}:${i + offset}`;
+      const st = srs[cardKey];
+      const priorityScore = !st
+        ? 1 // unseen
+        : st.nextReviewAt <= now
+          ? st.box === 1
+            ? -2 // due & struggled
+            : 0 // due
+          : 10 + st.box; // scheduled later
+      return {
+        item: { cardKey, topicId: tId, topicTitle: lesson.title, card },
+        priorityScore,
+        nextAt: st?.nextReviewAt ?? 0,
+      };
+    });
+    entries.sort((a, b) => a.priorityScore - b.priorityScore || a.nextAt - b.nextAt);
+    return entries.map((e) => e.item);
+  });
+
+  // Round-robin interleave across topics so no two consecutive cards share the same topic
+  const result: InterleavedCard[] = [];
+  let round = 0;
+  while (result.length < limit) {
+    let addedInRound = false;
+    for (const q of queues) {
+      if (round < q.length && result.length < limit) {
+        result.push(q[round]);
+        addedInRound = true;
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+  return result;
+}
+
+export function getDueFlashcardCount(
+  country: CountryConfig,
+  srs: Record<string, FlashcardSrsState>,
+): number {
+  const now = Date.now();
+  const ratedKeys = Object.keys(srs);
+  if (ratedKeys.length === 0) return 15;
+  const dueRated = ratedKeys.filter((k) => srs[k].nextReviewAt <= now).length;
+  const hasStatutory = Boolean(REGIONAL_STATUTORY_PACKS[country.code]);
+  const offset = hasStatutory ? 1 : 0;
+  let unseenCount = 0;
+  for (const tId of ALL_TOPIC_IDS) {
+    const lesson = getTopicLesson(tId, country, 'en');
+    for (let i = 0; i < lesson.cards.length; i++) {
+      if (!srs[`${tId}:${i + offset}`]) unseenCount += 1;
+    }
+  }
+  return dueRated > 0 ? dueRated : Math.min(15, unseenCount);
 }

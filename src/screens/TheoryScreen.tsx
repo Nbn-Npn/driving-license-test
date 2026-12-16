@@ -1,14 +1,14 @@
-import { ArrowLeft, CheckCircle2, ChevronRight, Lightbulb, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, Brain, CheckCircle2, ChevronRight, Lightbulb, Search, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { TOPICS } from '../data/countries';
 import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
 import { ROAD_SIGNS } from '../data/signs';
-import { getTopicFlashcardCount } from '../data/theoryLessons';
+import { getDueFlashcardCount, getTopicFlashcardCount } from '../data/theoryLessons';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
 import { ProgressRing, TopHeader } from '../components/ui/Controls';
-import { TopicIllustration, TrafficLight3D } from '../components/ui/Icons3D';
+import { TopicIllustration } from '../components/ui/Icons3D';
 import { SignGraphic } from '../components/ui/SignGraphic';
 
 export function TheoryScreen({
@@ -22,6 +22,7 @@ export function TheoryScreen({
   const ui = getUiStrings(state.language);
   const totalFlashcards = TOPICS.reduce((sum, t) => sum + getTopicFlashcardCount(t.id, country), 0);
   const masteredTotal = state.masteredFlashcards.length;
+  const dueCount = getDueFlashcardCount(country, state.flashcardSrs);
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="px-4 pb-32">
@@ -53,26 +54,34 @@ export function TheoryScreen({
           </div>
         </div>
 
-        {/* Road Signs Visual Reference Card */}
+        {/* Smart Review • Active Recall + Leitner Spaced Repetition + Interleaved Card */}
         <button
           type="button"
-          onClick={() => onNavigate({ name: 'road-signs' })}
-          className="w-full bg-white rounded-[22px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
+          onClick={() => onNavigate({ name: 'theory-smart-review' })}
+          className="w-full bg-[#0F503C] text-white rounded-[22px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
         >
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-13 h-13 rounded-[16px] bg-[#F7F7F5] flex items-center justify-center shrink-0">
-              <TrafficLight3D className="w-11 h-11" />
+            <div className="w-13 h-13 rounded-[16px] bg-white/12 flex items-center justify-center shrink-0">
+              <Brain className="w-7 h-7 text-[#B8E94A]" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[16px] font-extrabold text-[#1A1918] truncate">
-                {ui.roadSigns}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="px-2 py-0.5 rounded-full bg-[#B8E94A] text-[#1A1918] text-[10px] font-extrabold uppercase tracking-wider">
+                  Smart Review
+                </span>
+                <span className="text-[11px] font-bold text-white/80 tabular-nums">
+                  {dueCount} due
+                </span>
+              </div>
+              <h2 className="text-[16px] font-extrabold text-white truncate mt-1">
+                Spaced Repetition Deck
               </h2>
-              <p className="text-[12px] text-[#6E6D6B] truncate">
-                {ROAD_SIGNS.length} {country.signStandard === 'mutcd' ? 'MUTCD' : 'Vienna'} visual sign cards
+              <p className="text-[11.5px] text-white/75 truncate">
+                Active Recall • Leitner SRS • Interleaved topics
               </p>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
+          <ChevronRight className="w-5 h-5 text-white/80 shrink-0" />
         </button>
 
         {/* ALL 6 Theory Modules directly on the Main Theory Page */}
@@ -108,10 +117,12 @@ export function TheoryScreen({
                         <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0F503C]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {ui.lessonCompleted} • {deckCount} Flashcards
+                          {topic.id === 'signs' ? ' • Sign Atlas & Game' : ''}
                         </span>
                       ) : (
                         <span className="text-[11.5px] font-bold text-[#6E6D6B] tabular-nums">
                           {deckCount} Flashcards • {Math.min(masteredInDeck, deckCount)}/{deckCount} mastered
+                          {topic.id === 'signs' ? ' • Sign Atlas & Game' : ''}
                         </span>
                       )}
                     </div>
@@ -200,9 +211,11 @@ export function TheoryTopicsScreen({
 export function RoadSignsScreen({
   onBack,
   onStartSignsQuiz,
+  onSwitchToCards,
 }: {
   onBack: () => void;
   onStartSignsQuiz: () => void;
+  onSwitchToCards?: () => void;
 }) {
   const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
@@ -275,25 +288,34 @@ export function RoadSignsScreen({
         </button>
       </div>
 
-      {/* Browse | Guess Game Segmented Toggle */}
-      <div className="bg-[#ECEBE9] p-1 rounded-full grid grid-cols-2 gap-1 mb-3">
+      {/* Study Cards | Sign Atlas | Guess Game Segmented Toggle */}
+      <div className={`bg-[#ECEBE9] p-1 rounded-full grid ${onSwitchToCards ? 'grid-cols-3' : 'grid-cols-2'} gap-1 mb-3`}>
+        {onSwitchToCards && (
+          <button
+            type="button"
+            onClick={onSwitchToCards}
+            className="py-2 rounded-full text-[12px] font-extrabold text-[#6E6D6B] cursor-pointer transition-colors"
+          >
+            Study Cards
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setViewMode('browse')}
-          className={`py-2 rounded-full text-[13px] font-extrabold transition-colors cursor-pointer ${
+          className={`py-2 rounded-full text-[12px] font-extrabold transition-colors cursor-pointer ${
             viewMode === 'browse' ? 'bg-white text-[#1A1918] gw-shadow-card' : 'text-[#6E6D6B]'
           }`}
         >
-          Browse Signs
+          Sign Atlas
         </button>
         <button
           type="button"
           onClick={() => setViewMode('game')}
-          className={`py-2 rounded-full text-[13px] font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+          className={`py-2 rounded-full text-[12px] font-extrabold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
             viewMode === 'game' ? 'bg-[#0F503C] text-white gw-shadow-card' : 'text-[#6E6D6B]'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" /> Guess the Sign
+          <Sparkles className="w-3.5 h-3.5" /> Guess Game
         </button>
       </div>
 

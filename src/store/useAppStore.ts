@@ -11,6 +11,7 @@ import type {
   AppState,
   CountryCode,
   CountryConfig,
+  FlashcardSrsState,
   QuizResult,
   TestHistoryEntry,
   ToastItem,
@@ -36,6 +37,7 @@ const INITIAL_STATE: AppState = {
   dailyGoal: 15,
   completedLessons: ['signs'],
   masteredFlashcards: [],
+  flashcardSrs: {},
   weekActivity: [
     { dayNum: 8, dayShort: 'Mon', questionsAnswered: 18 },
     { dayNum: 9, dayShort: 'Tue', questionsAnswered: 15 },
@@ -140,6 +142,7 @@ function loadState(): AppState {
       ...INITIAL_STATE,
       ...parsed,
       masteredFlashcards: parsed.masteredFlashcards ?? [],
+      flashcardSrs: parsed.flashcardSrs ?? {},
       profile: { ...INITIAL_STATE.profile, ...(parsed.profile ?? {}) },
       settings: { ...INITIAL_STATE.settings, ...(parsed.settings ?? {}) },
     };
@@ -161,6 +164,7 @@ interface AppContextValue {
   downloadAndSetLanguage: (lang: AppLanguage) => Promise<void>;
   markLessonComplete: (topicId: TopicId) => void;
   markFlashcardMastered: (cardKey: string) => void;
+  rateFlashcard: (cardKey: string, rating: 'again' | 'hard' | 'easy') => void;
   updateProfile: (patch: Partial<UserProfile>) => void;
   setVehicleCategory: (cat: VehicleCategory) => void;
   setDailyGoal: (goal: number) => void;
@@ -281,6 +285,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return {
         ...prev,
         masteredFlashcards: [...prev.masteredFlashcards, cardKey],
+      };
+    });
+  }, []);
+
+  const rateFlashcard = useCallback((cardKey: string, rating: 'again' | 'hard' | 'easy') => {
+    const now = Date.now();
+    const intervalDays = [0, 1, 3, 7, 14];
+    setState((prev) => {
+      const existing: FlashcardSrsState | undefined = prev.flashcardSrs[cardKey];
+      const prevBox = existing?.box ?? 1;
+      let nextBox = 1;
+      let nextReviewAt = now;
+      let nextLapses = existing?.lapses ?? 0;
+
+      if (rating === 'again') {
+        nextBox = 1;
+        nextReviewAt = now;
+        nextLapses += 1;
+      } else if (rating === 'hard') {
+        nextBox = Math.max(2, prevBox);
+        nextReviewAt = now + 86400_000;
+      } else {
+        nextBox = Math.min(5, (existing ? prevBox : 1) + 1);
+        const days = intervalDays[nextBox - 1] ?? 14;
+        nextReviewAt = now + days * 86400_000;
+      }
+
+      const nextMastered =
+        rating === 'again'
+          ? prev.masteredFlashcards.filter((k) => k !== cardKey)
+          : prev.masteredFlashcards.includes(cardKey)
+            ? prev.masteredFlashcards
+            : [...prev.masteredFlashcards, cardKey];
+
+      return {
+        ...prev,
+        masteredFlashcards: nextMastered,
+        flashcardSrs: {
+          ...prev.flashcardSrs,
+          [cardKey]: {
+            box: nextBox,
+            nextReviewAt,
+            lapses: nextLapses,
+            lastRatedAt: now,
+          },
+        },
       };
     });
   }, []);
@@ -426,6 +476,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         downloadAndSetLanguage,
         markLessonComplete,
         markFlashcardMastered,
+        rateFlashcard,
         updateProfile,
         setVehicleCategory,
         setDailyGoal,
