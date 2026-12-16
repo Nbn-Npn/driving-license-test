@@ -2,10 +2,18 @@ import type { AppLanguage, CountryConfig, SignVisualId, TopicId } from '../types
 import { getUiStrings } from './i18n';
 import { applyLanguagePack } from './languagePacks';
 
+export interface LessonQuickCheck {
+  q: string;
+  options: string[];
+  answerIndex: number;
+}
+
 export interface LessonCard {
   heading: string;
   body: string;
   keyFact?: string;
+  memoryTrick?: string;
+  quickCheck?: LessonQuickCheck;
   signId?: SignVisualId;
 }
 
@@ -71,6 +79,12 @@ export function getTopicLesson(
               ? 'Yellow diamonds warn of hazards ahead; red octagons (STOP) and inverted triangles (YIELD) govern priority; white rectangles state enforceable speed or parking laws.'
               : 'Triangles warn of hazards ahead; red-bordered circles prohibit actions (speed limits, no overtaking); blue circles mandate an action (keep left/right, minimum speed).',
           keyFact: 'Octagon = STOP • Inverted Triangle = Yield / Give Way',
+          memoryTrick: '8 sides = S-T-O-P (4×2). Upside-down triangle points DOWN to tell you: slow down & yield!',
+          quickCheck: {
+            q: 'Which shape is ALWAYS a Give Way / Yield sign even if covered in snow?',
+            options: ['Octagon', 'Inverted triangle', 'Blue circle'],
+            answerIndex: 1,
+          },
           signId: 'stop',
         },
         {
@@ -88,6 +102,7 @@ export function getTopicLesson(
               : lang === 'fr'
                 ? 'Le triangle inversé impose de céder le passage. Le losange jaune indique une route prioritaire.'
                 : 'At a Give Way / Yield sign, slow down early and be ready to stop for traffic on the major road. A yellow diamond Priority Road sign grants right-of-way across upcoming junctions.',
+          memoryTrick: 'Think "Fried Egg" (yellow diamond with white border) = You are the Priority Road!',
           signId: 'give-way',
         },
         {
@@ -100,6 +115,12 @@ export function getTopicLesson(
                   ? '3. תמרורי איסור והגבלה'
                   : '3. Speed & Overtaking Restrictions',
           body: `Never exceed the posted ${unit} limit under ideal conditions—and slow further in rain, fog, or heavy traffic. No-overtaking zones remain active until an end-of-restriction sign or junction.`,
+          memoryTrick: 'Red circle = "NO!" (prohibition). Blue circle = "DO!" (mandatory direction or minimum speed).',
+          quickCheck: {
+            q: 'A blue circular sign with a white arrow pointing right means:',
+            options: ['Optional right turn', 'Mandatory: you MUST turn/keep right', 'No right turn'],
+            answerIndex: 1,
+          },
           signId: 'speed-limit',
         },
       ],
@@ -136,6 +157,7 @@ export function getTopicLesson(
                   : '1. Core Speed Limits',
           body: `Urban / built-up roads default to ${urbanLimit}. Expressways and motorways allow up to ${motorwayLimit}. Always obey lower temporary or school-zone limits.`,
           keyFact: `Urban: ${urbanLimit} • Motorway: ${motorwayLimit}`,
+          memoryTrick: 'Streetlights close together = Urban limit! If there is no sign, look up for streetlights.',
         },
         {
           heading:
@@ -151,6 +173,12 @@ export function getTopicLesson(
               ? 'Auf Autobahnen gilt das Rechtsfahrgebot. Bei Stau muss sofort eine Rettungsgasse zwischen dem äußersten linken und den übrigen Fahrstreifen gebildet werden.'
               : `Keep to the ${isLeft ? 'left' : 'right'} lane unless overtaking. Before overtaking, verify clear sightlines, check mirrors + blind spot, and never pass near hills, bends, or crosswalks.`,
           keyFact: isLeft ? 'Keep Left • Overtake Right' : 'Keep Right • Overtake Left',
+          memoryTrick: 'MSM routine: Mirror → Signal → Manoeuvre. Never let a blind spot surprise you.',
+          quickCheck: {
+            q: 'When stuck in motorway traffic in Germany/Austria, where do you form the Rettungsgasse?',
+            options: ['On the hard shoulder only', 'Between the far-left lane and the lanes to its right', 'In the rightmost lane'],
+            answerIndex: 1,
+          },
         },
         {
           heading:
@@ -201,10 +229,17 @@ export function getTopicLesson(
             country.code === 'uk'
               ? 'Box Junctions: Exit must be clear'
               : 'Simultaneous arrival: Yield to the RIGHT',
+          memoryTrick: 'Yellow Box rule: "Don\'t enter the box unless your exit is clear—or you\'re turning right and waiting for oncoming traffic."',
         },
         {
           heading: '2. Roundabouts',
           body: `Yield to vehicles already circulating inside the roundabout approaching from your ${isLeft ? 'right' : 'left'}. Signal clearly as you pass the exit before the one you intend to take.`,
+          memoryTrick: '12 o\'clock rule: Taking the 1st exit = signal early. Straight ahead = no entry signal, signal AFTER passing the previous exit!',
+          quickCheck: {
+            q: 'Who has priority at a standard roundabout?',
+            options: ['Traffic already circulating inside', 'Traffic entering from the side road', 'The fastest vehicle'],
+            answerIndex: 0,
+          },
           signId: 'roundabout-mandatory',
         },
         {
@@ -244,10 +279,17 @@ export function getTopicLesson(
               ? 'Overall Stopping Distance = Thinking + Braking. Memorize key benchmarks: 30 mph = 23m, 50 mph = 53m, 70 mph = 96m. Wet roads double it; ice multiplies it up to 10×.'
               : 'Keep at least a 2–3 second following gap in dry conditions. Because kinetic energy grows with speed squared, doubling your speed quadruples (4×) your braking distance.',
           keyFact: 'Double Speed = 4× Braking Distance • Ice = up to 10×',
+          memoryTrick: 'UK Multiplier Trick: Thinking ft = Speed mph! Braking multiplier rises by +0.5 every 10 mph (20×2=40ft, 30×2.5=75ft, 50×3.5=175ft, 70×4.5=315ft). Gap rule: "Only a fool breaks the 2-second rule."',
+          quickCheck: {
+            q: 'If you double your speed from 30 to 60, what happens to your braking distance?',
+            options: ['It doubles (2×)', 'It quadruples (4×)', 'It stays the same'],
+            answerIndex: 1,
+          },
         },
         {
           heading: '2. Aquaplaning & Dense Fog',
           body: 'If steering goes light in heavy rain (aquaplaning), ease gently off the accelerator and hold the wheel straight—never slam the brakes. In dense fog, use dipped/low beams and fog lights, never high beams.',
+          memoryTrick: 'RAWS-G motorway cat\'s eyes: Red = left edge, Amber = central reservation, White = lane lines, Green = slip roads!',
           signId: 'slippery-road',
         },
         {
@@ -281,6 +323,12 @@ export function getTopicLesson(
           heading: '1. ABS & Tyre Health',
           body: 'With ABS, press the brake pedal firmly and continuously while steering around hazards—do not pump it. Legal minimum tyre tread depth is 1.6 mm (2/32"), and under-inflated tyres risk blowouts.',
           keyFact: 'Min Tyre Tread: 1.6 mm • ABS: Press & Hold',
+          memoryTrick: 'Tread depth = 1.6 mm across the central ¾ of the tyre. With ABS, think "Stomp, Stay, Steer!"',
+          quickCheck: {
+            q: 'When ABS activates on a slippery road, what should you do?',
+            options: ['Pump the brake pedal rapidly', 'Keep firm continuous pressure and steer', 'Pull the handbrake'],
+            answerIndex: 1,
+          },
         },
         {
           heading: '2. Steep Hills & Blowouts',
@@ -323,6 +371,12 @@ export function getTopicLesson(
         {
           heading: '2. Cyclists & The Dutch Reach',
           body: 'Leave at least 1.5 metres (5 ft) clearance when passing cyclists. When exiting a parked car, open the door with your far hand (Dutch Reach) so you naturally check behind for cyclists.',
+          memoryTrick: 'Dutch Reach = Far-hand opens the door → your torso turns automatically → you spot approaching bikes before "dooring" anyone!',
+          quickCheck: {
+            q: 'Why do driving instructors teach the "Dutch Reach" when exiting a parked car?',
+            options: ['To lock the car faster', 'It forces your body to turn and spot cyclists behind you', 'To save door hinges'],
+            answerIndex: 1,
+          },
           signId: 'cyclists',
         },
         {
@@ -349,6 +403,14 @@ export function getTopicLesson(
       heading: applyLanguagePack(c.heading, lang, false),
       body: applyLanguagePack(c.body, lang, false),
       keyFact: c.keyFact ? applyLanguagePack(c.keyFact, lang, false) : undefined,
+      memoryTrick: c.memoryTrick ? applyLanguagePack(c.memoryTrick, lang, false) : undefined,
+      quickCheck: c.quickCheck
+        ? {
+            ...c.quickCheck,
+            q: applyLanguagePack(c.quickCheck.q, lang, false),
+            options: c.quickCheck.options.map((o) => applyLanguagePack(o, lang, false)),
+          }
+        : undefined,
     })),
   };
 }

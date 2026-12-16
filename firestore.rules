@@ -1,0 +1,414 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {userId} (must match request.auth.uid)
+    // Fields:
+    //   - uid: string (optional, immutable, must equal request.auth.uid if present)
+    //   - name: string (required, 1..100 chars) - User display name
+    //   - email: string (optional, valid email format, <= 254 chars)
+    //   - vehicleCategory: string (optional, enum: car, motorcycle, lgv, pcv)
+    //   - countryCode: string (optional, 2..16 chars)
+    //   - subRegionId: string (optional, 1..64 chars)
+    //   - language: string (optional, 2..16 chars)
+    //   - downloadedLanguages: list of strings (optional, <= 20 items)
+    //   - dailyGoal: int (optional, 1..500)
+    //   - onboardingDone: bool (optional)
+    //   - isPremium: bool (optional, privilege-protected: false on create, immutable on update for non-admins)
+    //   - role: string (optional, privilege-protected: 'user' on create, immutable on update for non-admins)
+    //   - settings: map (optional, <= 10 keys: showOnlyMistaken, shuffleQuestions, instantFeedback, voiceReadAloud)
+    //   - createdAt: timestamp (required, immutable, <= request.time on create)
+    //   - updatedAt: timestamp (optional, <= request.time)
+    //
+    // Subcollection: users/{userId}/progress
+    // Document ID: {docId} (e.g., countryCode or 'summary')
+    // Fields:
+    //   - uid: string (optional, immutable, must equal request.auth.uid if present)
+    //   - countryCode: string (required, 2..16 chars)
+    //   - completedLessons: list of strings (optional, <= 50 items)
+    //   - bookmarks: list of strings (optional, <= 500 items)
+    //   - questionStats: map (optional, <= 1000 entries)
+    //   - hazardScores: map (optional, <= 200 entries)
+    //   - weekActivity: list (optional, <= 14 items)
+    //   - totalAnswered: int (optional, 0..1000000)
+    //   - totalCorrect: int (optional, 0..1000000)
+    //   - masteryPercent: number (optional, 0..100)
+    //   - createdAt: timestamp (required, immutable, <= request.time on create)
+    //   - updatedAt: timestamp (required, <= request.time)
+    //
+    // Subcollection: users/{userId}/results
+    // Document ID: {docId} (session/result ID)
+    // Fields:
+    //   - uid: string (optional, immutable, must equal request.auth.uid if present)
+    //   - sessionId: string (required, 1..100 chars)
+    //   - title: string (required, 1..150 chars)
+    //   - mode: string (required, enum: theory, practice, exam)
+    //   - topicId: string (required, 1..64 chars)
+    //   - countryCode: string (required, 2..16 chars)
+    //   - scorePercent: number (required, 0..100)
+    //   - passPercent: number (required, 0..100)
+    //   - passed: bool (required)
+    //   - totalQuestions: int (required, 1..500)
+    //   - correctCount: int (required, 0..500, <= totalQuestions)
+    //   - elapsedSec: int (optional, 0..86400)
+    //   - questionIds: list of strings (optional, <= 500 items)
+    //   - answers: map (optional, <= 500 entries)
+    //   - weightedPointsEarned: number (optional, 0..10000)
+    //   - weightedPointsTotal: number (optional, 0..10000)
+    //   - capFailureReason: string (optional, 0..200 chars)
+    //   - createdAt: timestamp (required, immutable, <= request.time on create)
+    //   - updatedAt: timestamp (optional, <= request.time)
+    //
+    // Collection: content_packs
+    // Document ID: {countryCode}
+    // Access: Public read-only for regional theory/question packs; all client writes denied.
+    //
+    // Collection: app_insights
+    // Document ID: {eventId}
+    // Fields:
+    //   - userId: string (required, must equal request.auth.uid)
+    //   - eventType: string (required, 1..64 chars, ^[a-zA-Z0-9_.-]+$)
+    //   - createdAt: timestamp (required, recent: within last 5 minutes and <= request.time)
+    //   - countryCode: string (optional, 2..16 chars)
+    //   - language: string (optional, 2..16 chars)
+    //   - screen: string (optional, 1..64 chars)
+    //   - platform: string (optional, 1..32 chars)
+    //   - appVersion: string (optional, 1..32 chars)
+    //   - metadata: map (optional, <= 20 keys)
+    // Access: Authenticated create only; read, update, and delete denied from clients.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+             (request.auth.token.admin == true || request.auth.token.role == 'admin');
+    }
+
+    function uidUnchanged(data) {
+      return !('uid' in data) || data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             (('uid' in resource.data) && request.resource.data.uid == resource.data.uid);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || validString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isRecent(timeVal) {
+      return timeVal is timestamp &&
+             timeVal > request.time - duration.value(5, 'm') &&
+             timeVal <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserSettings(settings) {
+      return settings is map &&
+             settings.keys().hasOnly([
+               'showOnlyMistaken',
+               'shuffleQuestions',
+               'instantFeedback',
+               'voiceReadAloud'
+             ]) &&
+             (!('showOnlyMistaken' in settings) || settings.showOnlyMistaken is bool) &&
+             (!('shuffleQuestions' in settings) || settings.shuffleQuestions is bool) &&
+             (!('instantFeedback' in settings) || settings.instantFeedback is bool) &&
+             (!('voiceReadAloud' in settings) || settings.voiceReadAloud is bool);
+    }
+
+    function isValidUser(data, userId) {
+      let allowedFields = [
+        'uid',
+        'name',
+        'email',
+        'vehicleCategory',
+        'countryCode',
+        'subRegionId',
+        'language',
+        'downloadedLanguages',
+        'dailyGoal',
+        'onboardingDone',
+        'isPremium',
+        'role',
+        'settings',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, ['name', 'createdAt']) &&
+             (!('uid' in data) || data.uid == userId) &&
+             validString(data.name, 1, 100) &&
+             (!('email' in data) || isValidEmail(data.email)) &&
+             (!('vehicleCategory' in data) || data.vehicleCategory in ['car', 'motorcycle', 'lgv', 'pcv']) &&
+             isValidOptionalString(data, 'countryCode', 2, 16) &&
+             isValidOptionalString(data, 'subRegionId', 1, 64) &&
+             isValidOptionalString(data, 'language', 2, 16) &&
+             (!('downloadedLanguages' in data) || isValidList(data.downloadedLanguages, 20)) &&
+             (!('dailyGoal' in data) || isValidIntRange(data.dailyGoal, 1, 500)) &&
+             (!('onboardingDone' in data) || data.onboardingDone is bool) &&
+             (!('isPremium' in data) || data.isPremium is bool) &&
+             (!('role' in data) || data.role in ['user', 'admin']) &&
+             (!('settings' in data) || isValidUserSettings(data.settings)) &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isNoUserPrivilegeEscalationOnCreate(data) {
+      return isAdmin() ||
+             (
+               (!('isPremium' in data) || data.isPremium == false) &&
+               (!('role' in data) || data.role == 'user')
+             );
+    }
+
+    function isNoUserPrivilegeEscalationOnUpdate(data) {
+      return isAdmin() ||
+             (
+               (!('isPremium' in data) || (('isPremium' in resource.data) && data.isPremium == resource.data.isPremium)) &&
+               (!('role' in data) || (('role' in resource.data) && data.role == resource.data.role))
+             );
+    }
+
+    function isValidUserProgress(data, userId) {
+      let allowedFields = [
+        'uid',
+        'countryCode',
+        'completedLessons',
+        'bookmarks',
+        'questionStats',
+        'hazardScores',
+        'weekActivity',
+        'totalAnswered',
+        'totalCorrect',
+        'masteryPercent',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, ['countryCode', 'createdAt', 'updatedAt']) &&
+             (!('uid' in data) || data.uid == userId) &&
+             validString(data.countryCode, 2, 16) &&
+             (!('completedLessons' in data) || isValidList(data.completedLessons, 50)) &&
+             (!('bookmarks' in data) || isValidList(data.bookmarks, 500)) &&
+             (!('questionStats' in data) || (data.questionStats is map && data.questionStats.size() <= 1000)) &&
+             (!('hazardScores' in data) || (data.hazardScores is map && data.hazardScores.size() <= 200)) &&
+             (!('weekActivity' in data) || isValidList(data.weekActivity, 14)) &&
+             (!('totalAnswered' in data) || isValidIntRange(data.totalAnswered, 0, 1000000)) &&
+             (!('totalCorrect' in data) || isValidIntRange(data.totalCorrect, 0, 1000000)) &&
+             (!('masteryPercent' in data) || isValidNumberRange(data.masteryPercent, 0, 100)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserResult(data, userId) {
+      let allowedFields = [
+        'uid',
+        'sessionId',
+        'title',
+        'mode',
+        'topicId',
+        'countryCode',
+        'scorePercent',
+        'passPercent',
+        'passed',
+        'totalQuestions',
+        'correctCount',
+        'elapsedSec',
+        'questionIds',
+        'answers',
+        'weightedPointsEarned',
+        'weightedPointsTotal',
+        'capFailureReason',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, [
+               'sessionId',
+               'title',
+               'mode',
+               'topicId',
+               'countryCode',
+               'scorePercent',
+               'passPercent',
+               'passed',
+               'totalQuestions',
+               'correctCount',
+               'createdAt'
+             ]) &&
+             (!('uid' in data) || data.uid == userId) &&
+             validString(data.sessionId, 1, 100) &&
+             validString(data.title, 1, 150) &&
+             data.mode in ['theory', 'practice', 'exam'] &&
+             validString(data.topicId, 1, 64) &&
+             validString(data.countryCode, 2, 16) &&
+             isValidNumberRange(data.scorePercent, 0, 100) &&
+             isValidNumberRange(data.passPercent, 0, 100) &&
+             data.passed is bool &&
+             isValidIntRange(data.totalQuestions, 1, 500) &&
+             isValidIntRange(data.correctCount, 0, 500) &&
+             data.correctCount <= data.totalQuestions &&
+             (!('elapsedSec' in data) || isValidIntRange(data.elapsedSec, 0, 86400)) &&
+             (!('questionIds' in data) || isValidList(data.questionIds, 500)) &&
+             (!('answers' in data) || (data.answers is map && data.answers.size() <= 500)) &&
+             (!('weightedPointsEarned' in data) || isValidNumberRange(data.weightedPointsEarned, 0, 10000)) &&
+             (!('weightedPointsTotal' in data) || isValidNumberRange(data.weightedPointsTotal, 0, 10000)) &&
+             isValidOptionalString(data, 'capFailureReason', 0, 200) &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || (data.updatedAt is timestamp && data.updatedAt <= request.time));
+    }
+
+    function isValidAppInsight(data) {
+      let allowedFields = [
+        'userId',
+        'eventType',
+        'createdAt',
+        'countryCode',
+        'language',
+        'screen',
+        'platform',
+        'appVersion',
+        'metadata'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, ['userId', 'eventType', 'createdAt']) &&
+             data.userId is string &&
+             data.userId == request.auth.uid &&
+             validString(data.eventType, 1, 64) &&
+             data.eventType.matches("^[a-zA-Z0-9_.-]+$") &&
+             isRecent(data.createdAt) &&
+             isValidOptionalString(data, 'countryCode', 2, 16) &&
+             isValidOptionalString(data, 'language', 2, 16) &&
+             isValidOptionalString(data, 'screen', 1, 64) &&
+             isValidOptionalString(data, 'platform', 1, 32) &&
+             isValidOptionalString(data, 'appVersion', 1, 32) &&
+             (!('metadata' in data) || (data.metadata is map && data.metadata.size() <= 20));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profile documents (private to owner; no delete, no privilege escalation)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       uidUnchanged(request.resource.data) &&
+                       request.resource.data.createdAt <= request.time &&
+                       isNoUserPrivilegeEscalationOnCreate(request.resource.data) &&
+                       isValidUser(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['createdAt']) &&
+                       isNoUserPrivilegeEscalationOnUpdate(request.resource.data) &&
+                       isValidUser(request.resource.data, userId);
+      allow delete: if false;
+
+      // User study progress subcollection
+      match /progress/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         uidUnchanged(request.resource.data) &&
+                         request.resource.data.createdAt <= request.time &&
+                         isValidUserProgress(request.resource.data, userId);
+        allow update: if isOwner(userId) &&
+                         uidNotModified() &&
+                         areImmutableFieldsUnchanged(['createdAt']) &&
+                         isValidUserProgress(request.resource.data, userId);
+        allow delete: if false;
+      }
+
+      // User quiz & mock exam results subcollection
+      match /results/{docId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         uidUnchanged(request.resource.data) &&
+                         request.resource.data.createdAt <= request.time &&
+                         isValidUserResult(request.resource.data, userId);
+        allow update: if isOwner(userId) &&
+                         uidNotModified() &&
+                         areImmutableFieldsUnchanged(['createdAt']) &&
+                         isValidUserResult(request.resource.data, userId);
+        allow delete: if false;
+      }
+    }
+
+    // Public regional theory & question packs (read-only for clients)
+    match /content_packs/{countryCode} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Telemetry / analytics insight events (write-once create by authenticated user)
+    match /app_insights/{eventId} {
+      allow create: if isAuthenticated() &&
+                       isValidAppInsight(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Lightbulb,
   RotateCw,
   ShieldAlert,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 import { getUiStrings } from '../data/i18n';
@@ -36,6 +38,7 @@ export function TheoryLessonScreen({
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [savedCards, setSavedCards] = useState<number[]>([]);
+  const [quickCheckChoice, setQuickCheckChoice] = useState<number | null>(null);
 
   const isStatutoryCard = Boolean(statutory) && cardIndex === 0;
   const activeLessonCard = statutory
@@ -46,6 +49,7 @@ export function TheoryLessonScreen({
 
   const goToCard = (nextIdx: number) => {
     setFlipped(false);
+    setQuickCheckChoice(null);
     setCardIndex(nextIdx);
   };
 
@@ -200,6 +204,14 @@ export function TheoryLessonScreen({
                           {activeLessonCard.keyFact}
                         </div>
                       )}
+                      {activeLessonCard.memoryTrick && (
+                        <div className="px-3.5 py-2.5 rounded-[14px] bg-white/12 border border-white/15 text-white text-[13px] leading-snug">
+                          <div className="flex items-center gap-1.5 text-[#B8E94A] text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                            <Lightbulb className="w-3.5 h-3.5" /> Memory Trick
+                          </div>
+                          {activeLessonCard.memoryTrick}
+                        </div>
+                      )}
                     </div>
                   )
                 )}
@@ -212,6 +224,43 @@ export function TheoryLessonScreen({
             </div>
           </motion.button>
         </AnimatePresence>
+
+        {/* Interactive 1-Tap Quick Check */}
+        {!isStatutoryCard && activeLessonCard?.quickCheck && (
+          <div className="mt-3.5 rounded-[22px] bg-white p-4 gw-shadow-card">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0F503C] mb-1.5">
+              <Zap className="w-3.5 h-3.5" /> Quick Memory Check
+            </div>
+            <p className="text-[13.5px] font-bold text-[#1A1918] mb-2.5">
+              {activeLessonCard.quickCheck.q}
+            </p>
+            <div className="space-y-1.5">
+              {activeLessonCard.quickCheck.options.map((opt, idx) => {
+                const isSelected = quickCheckChoice === idx;
+                const isCorrect = idx === activeLessonCard.quickCheck!.answerIndex;
+                const revealed = quickCheckChoice !== null;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setQuickCheckChoice(idx)}
+                    className={`w-full text-left px-3 py-2 rounded-[12px] text-[12.5px] font-bold transition-colors cursor-pointer ${
+                      !revealed
+                        ? 'bg-[#F7F7F5] text-[#1A1918] hover:bg-[#ECEBE9]'
+                        : isCorrect
+                          ? 'bg-[#DCF4E6] text-[#0F503C]'
+                          : isSelected
+                            ? 'bg-[#FDECEC] text-[#D9383A]'
+                            : 'bg-[#F7F7F5] text-[#6E6D6B]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Bottom Prev / Save / Next-Complete Bar */}

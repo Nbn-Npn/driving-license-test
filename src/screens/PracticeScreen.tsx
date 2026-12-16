@@ -5,7 +5,7 @@ import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
 import { TopHeader } from '../components/ui/Controls';
-import { BookStack3D, ExamMedal3D, VideoClapper3D } from '../components/ui/Icons3D';
+import { BookStack3D, VideoClapper3D } from '../components/ui/Icons3D';
 
 export function PracticeScreen({
   onNavigate,
@@ -16,7 +16,7 @@ export function PracticeScreen({
   onOpenProfile: () => void;
   onOpenPaywall: () => void;
 }) {
-  const { state, country, subRegion, isRtl } = useAppStore();
+  const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
   const questions = getQuestionsForCountry(country);
   const seenCount = questions.filter((q) => (state.questionStats[q.id]?.seen ?? 0) > 0).length;
@@ -95,31 +95,6 @@ export function PracticeScreen({
             </div>
           </button>
         </div>
-
-        {/* Full-Width Mock Exam Banner Card */}
-        <button
-          type="button"
-          onClick={() => onNavigate({ name: 'test-options', topicId: 'mock' })}
-          className="w-full bg-white rounded-[22px] p-4 gw-shadow-card flex items-center justify-between gap-3 text-left active:scale-[0.985] transition-transform cursor-pointer"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <ExamMedal3D className="w-15 h-15 shrink-0" />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-[17px] font-extrabold text-[#1A1918]">
-                  {ui.mockExam}
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[10.5px] font-extrabold">
-                  {country.flag} {subRegion.passPercent}%
-                </span>
-              </div>
-              <p className="text-[12.5px] text-[#6E6D6B] mt-0.5">
-                {country.examName} ({subRegion.examMinutes} min)
-              </p>
-            </div>
-          </div>
-          <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
-        </button>
 
         {/* More to explore */}
         <div>

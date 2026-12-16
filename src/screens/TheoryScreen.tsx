@@ -1,5 +1,5 @@
-import { ArrowLeft, CheckCircle2, ChevronRight, Search } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, CheckCircle2, ChevronRight, Lightbulb, Search, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { TOPICS } from '../data/countries';
 import { getUiStrings } from '../data/i18n';
 import { getQuestionsForCountry } from '../data/questions';
@@ -202,8 +202,39 @@ export function RoadSignsScreen({
 }) {
   const { state, country, isRtl } = useAppStore();
   const ui = getUiStrings(state.language);
+  const [viewMode, setViewMode] = useState<'browse' | 'game'>('browse');
   const [filter, setFilter] = useState<'all' | 'warning' | 'regulatory' | 'priority'>('all');
   const [query, setQuery] = useState('');
+  const [gameIdx, setGameIdx] = useState(0);
+  const [gameChoice, setGameChoice] = useState<number | null>(null);
+  const [gameStreak, setGameStreak] = useState(0);
+
+  const shapeTrick = (category: 'warning' | 'regulatory' | 'priority' | 'informational') => {
+    if (category === 'priority') return 'Unique shape (Octagon / Inverted Triangle / Diamond) = Priority!';
+    if (category === 'warning') {
+      return country.signStandard === 'mutcd'
+        ? 'Yellow diamond = Warning ahead!'
+        : 'Red-bordered triangle = Warning ahead!';
+    }
+    if (category === 'informational') return 'Blue or green rectangle = Guidance / Info!';
+    return 'Circle = Rule / Order (Red = No, Blue = Must)!';
+  };
+
+  const gameSign = ROAD_SIGNS[gameIdx % ROAD_SIGNS.length];
+  const gameOptions = useMemo(() => {
+    const idx = gameIdx % ROAD_SIGNS.length;
+    const correct = ROAD_SIGNS[idx];
+    const d1 = ROAD_SIGNS[(idx + 3) % ROAD_SIGNS.length];
+    const d2 = ROAD_SIGNS[(idx + 7) % ROAD_SIGNS.length];
+    const items = [correct, d1, d2];
+    const shift = idx % 3;
+    const rotated = [items[shift], items[(shift + 1) % 3], items[(shift + 2) % 3]];
+    return rotated.map((s) => ({
+      id: s.id,
+      label: country.signStandard === 'mutcd' ? s.mutcdName : s.viennaName,
+      isCorrect: s.id === correct.id,
+    }));
+  }, [gameIdx, country.signStandard]);
 
   const filtered = ROAD_SIGNS.filter((s) => {
     const matchesCat = filter === 'all' || s.category === filter;
@@ -240,6 +271,105 @@ export function RoadSignsScreen({
         </button>
       </div>
 
+      {/* Browse | Guess Game Segmented Toggle */}
+      <div className="bg-[#ECEBE9] p-1 rounded-full grid grid-cols-2 gap-1 mb-3">
+        <button
+          type="button"
+          onClick={() => setViewMode('browse')}
+          className={`py-2 rounded-full text-[13px] font-extrabold transition-colors cursor-pointer ${
+            viewMode === 'browse' ? 'bg-white text-[#1A1918] gw-shadow-card' : 'text-[#6E6D6B]'
+          }`}
+        >
+          Browse Signs
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('game')}
+          className={`py-2 rounded-full text-[13px] font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+            viewMode === 'game' ? 'bg-[#0F503C] text-white gw-shadow-card' : 'text-[#6E6D6B]'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" /> Guess the Sign
+        </button>
+      </div>
+
+      {viewMode === 'game' ? (
+        <div className="bg-white rounded-[26px] p-5 gw-shadow-card">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#0F503C]">
+              Sign {(gameIdx % ROAD_SIGNS.length) + 1} / {ROAD_SIGNS.length}
+            </span>
+            <span className="text-[12px] font-extrabold text-[#0F503C]">
+              Streak: {gameStreak} 🔥
+            </span>
+          </div>
+
+          <div className="flex justify-center py-6 rounded-[20px] bg-[#F7F7F5] mb-4">
+            <SignGraphic
+              signId={gameSign.id}
+              standard={country.signStandard}
+              speedUnit={country.speedUnit}
+              drivingSide={country.drivingSide}
+              className="w-28 h-28"
+            />
+          </div>
+
+          <p className="text-[15px] font-extrabold text-[#1A1918] mb-3 text-center">
+            What does this sign mean?
+          </p>
+
+          <div className="space-y-2">
+            {gameOptions.map((opt, idx) => {
+              const revealed = gameChoice !== null;
+              const isSelected = gameChoice === idx;
+              return (
+                <button
+                  key={opt.id + idx}
+                  type="button"
+                  disabled={revealed}
+                  onClick={() => {
+                    setGameChoice(idx);
+                    setGameStreak((s) => (opt.isCorrect ? s + 1 : 0));
+                  }}
+                  className={`w-full text-left px-4 py-3 rounded-[14px] text-[13.5px] font-bold transition-colors cursor-pointer ${
+                    !revealed
+                      ? 'bg-[#F7F7F5] text-[#1A1918] hover:bg-[#ECEBE9]'
+                      : opt.isCorrect
+                        ? 'bg-[#DCF4E6] text-[#0F503C]'
+                        : isSelected
+                          ? 'bg-[#FDECEC] text-[#D9383A]'
+                          : 'bg-[#F7F7F5] text-[#6E6D6B]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {gameChoice !== null && (
+            <div className="mt-4 space-y-3">
+              <div className="p-3 rounded-[14px] bg-[#E8F3EE] text-[#0F503C] text-[12.5px] font-semibold">
+                <div className="flex items-center gap-1.5 font-extrabold mb-0.5">
+                  <Lightbulb className="w-3.5 h-3.5" /> Memory Trick
+                </div>
+                {shapeTrick(gameSign.category)} {gameSign.actionTip}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setGameIdx((i) => (i + 1) % ROAD_SIGNS.length);
+                  setGameChoice(null);
+                }}
+                className="w-full h-12 rounded-full bg-[#1A1918] text-white text-[14px] font-extrabold active:scale-95 transition-transform cursor-pointer"
+              >
+                Next Sign →
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
       {/* Search */}
       <div className="bg-white rounded-full px-3.5 py-2.5 gw-shadow-card flex items-center gap-2 mb-3">
         <Search className="w-4 h-4 text-[#9E9D9A]" />
@@ -307,6 +437,8 @@ export function RoadSignsScreen({
           </div>
         ))}
       </div>
+        </>
+      )}
     </div>
   );
 }

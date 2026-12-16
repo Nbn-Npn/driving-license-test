@@ -1,5 +1,10 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { COUNTRIES, getActiveSubRegion } from '../data/countries';
+import {
+  syncQuizResultToFirebase,
+  syncUserStateToFirebase,
+  trackLessonCompleted,
+} from '../services/firebaseSync';
 import type {
   AppLanguage,
   AppSettings,
@@ -258,6 +263,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         correctCount: 1,
         countryCode: prev.countryCode,
       };
+      void trackLessonCompleted(topicId, prev.countryCode);
       return {
         ...prev,
         completedLessons: nextLessons,
@@ -348,12 +354,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         correctCount: result.correctCount,
         countryCode: prev.countryCode,
       };
+      void syncQuizResultToFirebase(result, prev.countryCode);
       return {
         ...prev,
         testHistory: [...prev.testHistory, entry],
       };
     });
   }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void syncUserStateToFirebase(state);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [state.countryCode, state.subRegionId, state.language, state.dailyGoal, state.profile.name, state.profile.vehicleCategory, state.profile.onboardingDone]);
 
   const recordHazardScore = useCallback((clipId: string, score: number) => {
     setState((prev) => {

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import {
+  Award,
   Bookmark,
   ChevronRight,
   Flame,
@@ -13,7 +14,7 @@ import { getQuestionsForCountry } from '../data/questions';
 import { useAppStore } from '../store/useAppStore';
 import type { ActiveRoute } from '../types/app';
 import { TopHeader } from '../components/ui/Controls';
-import { HighwayBridge3D } from '../components/ui/Icons3D';
+import { ExamMedal3D, HighwayBridge3D } from '../components/ui/Icons3D';
 
 export function OverviewScreen({
   onNavigate,
@@ -119,11 +120,42 @@ export function OverviewScreen({
           </div>
         </motion.section>
 
+        {/* Official Mock Exam Card (Moved from Practice to Home Overview) */}
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.985 }}
+          onClick={() => onNavigate({ name: 'test-options', topicId: 'mock' })}
+          className="w-full text-left bg-white rounded-[22px] p-4 gw-shadow-card border-2 border-[#0F503C]/15 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <ExamMedal3D className="w-15 h-15 shrink-0" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0F503C] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                    <Award className="w-3 h-3 text-[#B8E94A]" /> Official Exam
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#0F503C] text-[10.5px] font-extrabold tabular-nums">
+                    {subRegion.examQuestions} Qs • {subRegion.examMinutes}m • {subRegion.passPercent}%
+                  </span>
+                </div>
+                <h3 className="mt-1 text-[17px] font-extrabold text-[#1A1918] truncate">
+                  {ui.mockExam}
+                </h3>
+                <p className="text-[12px] text-[#6E6D6B] truncate">
+                  {country.examName} ({subRegion.name})
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-[#9E9D9A] shrink-0" />
+          </div>
+        </motion.button>
+
         {/* Continue Learning Card */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.985 }}
-          onClick={() => onNavigate({ name: 'test-options', topicId: 'rules' })}
+          onClick={() => onNavigate({ name: 'theory-lesson', topicId: 'rules' })}
           className="w-full text-left bg-white rounded-[22px] p-4 gw-shadow-card cursor-pointer"
         >
           <div className="flex items-center justify-between gap-3">
